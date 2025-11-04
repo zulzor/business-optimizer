@@ -1,0 +1,19 @@
+{
+  "name": "biznes-optimizer",
+  "version": "1.0.0",
+  "description": "����������� ���������� Python/FastAPI-������ � ����� �������-���������� ��� Windows (WPF/.NET 8).",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "nx": "22.0.0"
+  },
+  "nx": {}
+}

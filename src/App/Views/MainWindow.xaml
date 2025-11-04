@@ -1,0 +1,366 @@
+﻿<Window x:Class="BizOptimizer.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewmodels="clr-namespace:BizOptimizer.App.ViewModels"
+        xmlns:res="clr-namespace:BizOptimizer.App.Resources"
+        mc:Ignorable="d"
+        Title="BizOptimizer Desktop"
+        Width="1320"
+        Height="820"
+        MinWidth="1000"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        d:DataContext="{d:DesignInstance viewmodels:MainWindowViewModel}">
+    <Grid Background="{StaticResource SurfaceBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="NavColumn" Width="280" />
+            <ColumnDefinition Width="4" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation Panel -->
+        <Border x:Name="NavBorder"
+                Grid.Column="0"
+                Background="{StaticResource NavigationBrush}"
+                CornerRadius="0,0,20,0"
+                Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="24,32,24,0">
+                    <StackPanel x:Name="HeaderPanel"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Border Background="{StaticResource PrimaryGradientBrush}"
+                                CornerRadius="12"
+                                Width="48"
+                                Height="48"
+                                Margin="0,0,16,0">
+                            <TextBlock Text="📊"
+                                       FontSize="24"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel x:Name="HeaderTextPanel">
+                            <TextBlock Text="BizOptimizer"
+                                       Style="{StaticResource HeadingMediumStyle}"
+                                       Foreground="{StaticResource NavigationTextBrush}" />
+                            <TextBlock Text="{x:Static res:Strings.NavHeaderSubtitle}"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Foreground="#88FFFFFF" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button x:Name="CollapseButton"
+                            Content="&#xE0A2;"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Style="{StaticResource IconButtonStyle}"
+                            Foreground="{StaticResource NavigationTextBrush}"
+                            FontSize="16"
+                            FontFamily="Segoe MDL2 Assets"
+                            Click="CollapseButton_Click"
+                            ToolTip="{x:Static res:Strings.NavCollapseTooltip}" />
+                </Grid>
+
+                <!-- Navigation List -->
+                <ListBox x:Name="NavList"
+                         Grid.Row="1"
+                         Margin="16,32,16,0"
+                         Style="{StaticResource NavigationListBoxStyle}"
+                         HorizontalContentAlignment="Stretch"
+                         SelectionChanged="OnNavSelectionChanged"
+                         ItemContainerStyle="{StaticResource NavigationListBoxItemStyle}">
+                    <ListBoxItem Tag="Expenses" ToolTip="{x:Static res:Strings.NavExpensesTitle}">
+                        <Grid>
+                            <StackPanel x:Name="ExpensesFullPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="{StaticResource SuccessBrush}"
+                                        Style="{StaticResource NavigationIconBorderStyle}"
+                                        Margin="0,0,16,0">
+                                    <TextBlock Text="&#xE9D2;"
+                                               FontSize="16"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static res:Strings.NavExpensesTitle}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                               FontWeight="Medium" />
+                                    <TextBlock Text="{x:Static res:Strings.NavExpensesSubtitle}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Foreground="#88FFFFFF" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="ExpensesIconOnly"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource NavigationIconBorderStyle}">
+                                <TextBlock Text="&#xE9D2;"
+                                           FontSize="18"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="Products" ToolTip="{x:Static res:Strings.NavProductsTitle}">
+                        <Grid>
+                            <StackPanel x:Name="ProductsFullPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="{StaticResource PrimaryBrush}"
+                                        Style="{StaticResource NavigationIconBorderStyle}"
+                                        Margin="0,0,16,0">
+                                    <TextBlock Text="&#xE7F8;"
+                                               FontSize="16"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static res:Strings.NavProductsTitle}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                               FontWeight="Medium" />
+                                    <TextBlock Text="{x:Static res:Strings.NavProductsSubtitle}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Foreground="#88FFFFFF" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="ProductsIconOnly"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource NavigationIconBorderStyle}">
+                                <TextBlock Text="&#xE7F8;"
+                                           FontSize="18"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="PriceHistory" ToolTip="{x:Static res:Strings.NavPriceHistoryTitle}">
+                        <Grid>
+                            <StackPanel x:Name="PriceHistoryFullPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="{StaticResource AccentBrush}"
+                                        Style="{StaticResource NavigationIconBorderStyle}"
+                                        Margin="0,0,16,0">
+                                    <TextBlock Text="&#xE1D3;"
+                                               FontSize="16"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static res:Strings.NavPriceHistoryTitle}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                               FontWeight="Medium" />
+                                    <TextBlock Text="{x:Static res:Strings.NavPriceHistorySubtitle}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Foreground="#88FFFFFF" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="PriceHistoryIconOnly"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource NavigationIconBorderStyle}">
+                                <TextBlock Text="&#xE1D3;"
+                                           FontSize="18"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </ListBoxItem>                    <ListBoxItem Tag="Analytics" ToolTip="{x:Static res:Strings.NavAnalyticsTitle}">
+                        <Grid>
+                            <StackPanel x:Name="AnalyticsFullPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="{StaticResource AccentBrush}"
+                                        Style="{StaticResource NavigationIconBorderStyle}"
+                                        Margin="0,0,16,0">
+                                    <TextBlock Text="📊" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static res:Strings.NavAnalyticsTitle}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                               FontWeight="Medium" />
+                                    <TextBlock Text="{x:Static res:Strings.NavAnalyticsSubtitle}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Foreground="#88FFFFFF" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="AnalyticsIconOnly"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource NavigationIconBorderStyle}">
+                                <TextBlock Text="📊" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="Settings" ToolTip="{x:Static res:Strings.NavSettingsTitle}">
+                        <Grid>
+                            <StackPanel x:Name="SettingsFullPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="{StaticResource BorderLightBrush}"
+                                        Style="{StaticResource NavigationIconBorderStyle}"
+                                        Margin="0,0,16,0">
+                                    <TextBlock Text="&#xE713;"
+                                               FontSize="16"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static res:Strings.NavSettingsTitle}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                               FontWeight="Medium" />
+                                    <TextBlock Text="{x:Static res:Strings.NavSettingsSubtitle}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Foreground="#88FFFFFF" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="SettingsIconOnly"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource NavigationIconBorderStyle}">
+                                <TextBlock Text="&#xE713;"
+                                           FontSize="18"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </ListBoxItem>
+                </ListBox>
+
+                <!-- Footer -->
+                <StackPanel x:Name="FooterPanel"
+                            Grid.Row="2"
+                            Margin="24,0,24,24"
+                            Orientation="Vertical">
+                    <TextBlock Text="{x:Static res:Strings.NavTipsTitle}"
+                               Style="{StaticResource CaptionTextStyle}"
+                               Foreground="#88FFFFFF" />
+                    <TextBlock Text="{x:Static res:Strings.NavResizeHint}"
+                               Style="{StaticResource CaptionTextStyle}"
+                               Foreground="#66FFFFFF"
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Resizable divider -->
+        <Border Grid.Column="1"
+                Background="Transparent"
+                Cursor="SizeWE"
+                xmlns:behaviors="clr-namespace:BizOptimizer.App.Behaviors"
+                behaviors:ResizablePanelBehavior.IsEnabled="True"
+                behaviors:ResizablePanelBehavior.MinWidth="200"
+                behaviors:ResizablePanelBehavior.MaxWidth="400"
+                behaviors:ResizablePanelBehavior.CollapsedWidth="88"
+                behaviors:ResizablePanelBehavior.TargetColumnIndex="0">
+            <Rectangle Fill="{StaticResource BorderLightBrush}"
+                       Width="1"
+                       HorizontalAlignment="Center"
+                       Opacity="0.5" />
+        </Border>
+
+        <!-- Toast notifications -->
+        <ItemsControl Grid.Column="1"
+                      ItemsSource="{Binding Toasts}"
+                      ItemTemplate="{StaticResource ToastTemplate}"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Top"
+                      Margin="0,32,48,0"
+                      Panel.ZIndex="10"
+                      IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+
+        <!-- Content -->
+        <Border Grid.Column="2"
+                Margin="32"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="24"
+                BorderBrush="{StaticResource BorderLightBrush}"
+                BorderThickness="1"
+                Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Margin="32,32,32,24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding HeaderTitle}"
+                                   Style="{StaticResource HeadingLargeStyle}" />
+                        <TextBlock Text="{Binding HeaderSubtitle}"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Background="{StaticResource DividerBrush}"
+                            CornerRadius="20"
+                            Padding="16,14"
+                            VerticalAlignment="Center">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Ellipse Width="8" Height="8" Margin="0,0,8,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource ErrorBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBackendOnline}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding BackendStatusText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+                                            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBackendOnline}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Text="{Binding DataStatusText}"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding SyncStatusText}"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Frame x:Name="ContentFrame"
+                       Grid.Row="1"
+                       Margin="32,0,32,32"
+                       NavigationUIVisibility="Hidden"
+                       Background="Transparent" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
+
+

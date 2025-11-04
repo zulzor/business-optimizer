@@ -1,0 +1,555 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavExpensesTitle" xml:space="preserve">
+    <value>Журнал расходов</value>
+  </data>
+  <data name="NavExpensesSubtitle" xml:space="preserve">
+    <value>Быстрый ввод трат</value>
+  </data>
+  <data name="NavProductsTitle" xml:space="preserve">
+    <value>Каталог продуктов</value>
+  </data>
+  <data name="NavProductsSubtitle" xml:space="preserve">
+    <value>Редактирование цен и карточек</value>
+  </data>
+  <data name="NavPriceHistoryTitle" xml:space="preserve">
+    <value>История цен</value>
+  </data>
+  <data name="NavPriceHistorySubtitle" xml:space="preserve">
+    <value>Изменения и сравнения</value>
+  </data>
+  <data name="NavAnalyticsTitle" xml:space="preserve">
+    <value>Аналитика</value>
+  </data>
+  <data name="NavAnalyticsSubtitle" xml:space="preserve">
+    <value>Отчёты и диаграммы</value>
+  </data>
+  <data name="NavSettingsTitle" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="NavSettingsSubtitle" xml:space="preserve">
+    <value>Интеграции и параметры</value>
+  </data>
+  <data name="NavExpandTooltip" xml:space="preserve">
+    <value>Развернуть меню</value>
+  </data>
+  <data name="NavCollapseTooltip" xml:space="preserve">
+    <value>Свернуть меню</value>
+  </data>
+  <data name="HeaderSubtitleDefault" xml:space="preserve">
+    <value>Рабочая область для контроля расходов и цен</value>
+  </data>
+  <data name="SettingsBackupTitle" xml:space="preserve">
+    <value>Резервная копия</value>
+  </data>
+  <data name="SettingsBackupMessage" xml:space="preserve">
+    <value>Для создания резервной копии MySQL используйте официальные инструменты, например mysqldump или Percona XtraBackup. Интерфейс BizOptimizer не запускает эти утилиты автоматически.</value>
+  </data>
+  <data name="SettingsBackupButtonText" xml:space="preserve">
+    <value>Как сделать бэкап</value>
+  </data>
+  <data name="SettingsReimportTitle" xml:space="preserve">
+    <value>Переимпорт данных</value>
+  </data>
+  <data name="SettingsReimportMissingFormat" xml:space="preserve">
+    <value>Не найдены файлы seed:
+{0}</value>
+  </data>
+  <data name="SettingsReimportErrorsFormat" xml:space="preserve">
+    <value>Ошибки при импорте:
+{0}</value>
+  </data>
+  <data name="SettingsReimportSuccessMessage" xml:space="preserve">
+    <value>Стартовые данные успешно обновлены.</value>
+  </data>
+  <data name="SettingsTestApiTitle" xml:space="preserve">
+    <value>Проверка API</value>
+  </data>
+  <data name="SettingsTestApiSuccess" xml:space="preserve">
+    <value>Соединение с Backend API установлено.</value>
+  </data>
+  <data name="SettingsTestApiWarning" xml:space="preserve">
+    <value>Backend API не отвечает.
+
+Запустите сервер командой:
+uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
+  </data>
+  <data name="SettingsSyncTitle" xml:space="preserve">
+    <value>Синхронизация</value>
+  </data>
+  <data name="SettingsDatabaseUrlWarningFormat" xml:space="preserve">
+    <value>DATABASE_URL некорректен: {0}
+Отредактируйте файл .env и перезапустите приложение.</value>
+  </data>
+  <data name="SettingsDatabaseSectionTitle" xml:space="preserve">
+    <value>Подключение к базе данных</value>
+  </data>
+  <data name="SettingsDataFolderLabel" xml:space="preserve">
+    <value>Рабочая папка</value>
+  </data>
+  <data name="SettingsDataFolderOpenButton" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="SettingsDataFolderReimportButton" xml:space="preserve">
+    <value>Переимпортировать seed</value>
+  </data>
+  <data name="SettingsThemeTitle" xml:space="preserve">
+    <value>Тема оформления</value>
+  </data>
+  <data name="SettingsThemeDescription" xml:space="preserve">
+    <value>Переключение темы появится в одном из следующих релизов.</value>
+  </data>
+  <data name="SettingsThemeToggleLabel" xml:space="preserve">
+    <value>Тёмная тема (скоро)</value>
+  </data>
+  <data name="SettingsBackendTitle" xml:space="preserve">
+    <value>Backend API</value>
+  </data>
+  <data name="SettingsBackendDescription" xml:space="preserve">
+    <value>Проверьте подключение и синхронизируйте продукты с облачным сервисом.</value>
+  </data>
+  <data name="SettingsBackendSyncButton" xml:space="preserve">
+    <value>Синхронизировать</value>
+  </data>
+  <data name="SettingsBackendTestButton" xml:space="preserve">
+    <value>Проверить API</value>
+  </data>
+  <data name="ExpensesHeadingSubtitle" xml:space="preserve">
+    <value>Следите за расходами и редактируйте данные прямо в таблице.</value>
+  </data>
+  <data name="ExpensesFilterFromLabel" xml:space="preserve">
+    <value>С даты</value>
+  </data>
+  <data name="ExpensesFilterToLabel" xml:space="preserve">
+    <value>По дату</value>
+  </data>
+  <data name="ExpensesFilterProductLabel" xml:space="preserve">
+    <value>Продукт</value>
+  </data>
+  <data name="ExpensesButtonToday" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="ExpensesButtonWeek" xml:space="preserve">
+    <value>Неделя</value>
+  </data>
+  <data name="ExpensesButtonMonth" xml:space="preserve">
+    <value>Месяц</value>
+  </data>
+  <data name="ExpensesButtonUntilToday" xml:space="preserve">
+    <value>До сегодня</value>
+  </data>
+  <data name="ExpensesButtonApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="ExpensesButtonClear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="ExpensesButtonRefresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="ExpensesEmptyTitle" xml:space="preserve">
+    <value>Расходов пока нет</value>
+  </data>
+  <data name="ExpensesEmptyDescription" xml:space="preserve">
+    <value>Добавьте первую строку или импортируйте данные из бэкенда.</value>
+  </data>
+  <data name="ExpensesAddRowButton" xml:space="preserve">
+    <value>Добавить строку</value>
+  </data>
+  <data name="ExpensesDeleteRowButton" xml:space="preserve">
+    <value>Удалить выбранную</value>
+  </data>
+  <data name="ExpensesEditHint" xml:space="preserve">
+    <value>Редактируйте ячейки напрямую: изменение сохраняется при выходе из строки.</value>
+  </data>
+  <data name="ExpensesColumnDate" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="ExpensesColumnProduct" xml:space="preserve">
+    <value>Продукт</value>
+  </data>
+  <data name="ExpensesColumnQuantity" xml:space="preserve">
+    <value>Кол-во</value>
+  </data>
+  <data name="ExpensesColumnUnit" xml:space="preserve">
+    <value>Ед.</value>
+  </data>
+  <data name="ExpensesColumnCoef" xml:space="preserve">
+    <value>Коэф.</value>
+  </data>
+  <data name="ExpensesColumnPrice" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="ExpensesColumnAmount" xml:space="preserve">
+    <value>Сумма</value>
+  </data>
+  <data name="ExpensesColumnSource" xml:space="preserve">
+    <value>Источник</value>
+  </data>
+  <data name="ExpensesTotalsLabel" xml:space="preserve">
+    <value>Сумма: </value>
+  </data>
+  <data name="ExpensesTotalsCurrency" xml:space="preserve">
+    <value> ₽</value>
+  </data>
+  <data name="ExpensesRecordsLabel" xml:space="preserve">
+    <value>Всего записей: </value>
+  </data>
+  <data name="ExpensesFooterHint" xml:space="preserve">
+    <value>Подсказка: выделите строку и нажмите Delete, чтобы удалить запись. Esc отменяет редактирование.</value>
+  </data>
+  <data name="ProductsHeadingSubtitle" xml:space="preserve">
+    <value>Редактируйте позиции прямо в таблице, новые строки добавляются мгновенно.</value>
+  </data>
+  <data name="ProductsButtonAdd" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="ProductsButtonDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ProductsButtonRefresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="ProductsEmptyTitle" xml:space="preserve">
+    <value>Каталог пуст</value>
+  </data>
+  <data name="ProductsEmptyDescription" xml:space="preserve">
+    <value>Нажмите «Добавить», чтобы создать первую позицию.</value>
+  </data>
+  <data name="ProductsFooterHint" xml:space="preserve">
+    <value>Подсказка: выделите строку и нажмите Delete, чтобы удалить запись.</value>
+  </data>
+  <data name="ProductsColumnName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ProductsColumnUnit" xml:space="preserve">
+    <value>Ед.</value>
+  </data>
+  <data name="ProductsColumnCoef" xml:space="preserve">
+    <value>Коэф.</value>
+  </data>
+  <data name="ProductsColumnPrice" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="ProductsColumnSupplier" xml:space="preserve">
+    <value>Поставщик</value>
+  </data>
+  <data name="ProductsColumnComment" xml:space="preserve">
+    <value>Комментарий</value>
+  </data>
+  <data name="ProductsColumnUpdated" xml:space="preserve">
+    <value>Обновлено</value>
+  </data>
+  <data name="NavHeaderSubtitle" xml:space="preserve">
+    <value>Рабочая панель управления</value>
+  </data>
+  <data name="NavTipsTitle" xml:space="preserve">
+    <value>Советы</value>
+  </data>
+  <data name="NavResizeHint" xml:space="preserve">
+    <value>Перетащите разделитель, чтобы изменить ширину меню.</value>
+  </data>
+  <data name="PriceHistoryHeadingTitle" xml:space="preserve">
+    <value>История изменения цен</value>
+  </data>
+  <data name="PriceHistoryHeadingSubtitle" xml:space="preserve">
+    <value>Сравнивайте прошлые цены и обновляйте текущие значения за пару кликов.</value>
+  </data>
+  <data name="PriceHistoryEmptyTitle" xml:space="preserve">
+    <value>История пуста</value>
+  </data>
+  <data name="PriceHistoryEmptyDescription" xml:space="preserve">
+    <value>Измените цену в каталоге или журнале расходов, чтобы увидеть запись.</value>
+  </data>
+  <data name="PriceHistoryGroupEmptyTitle" xml:space="preserve">
+    <value>История пока пуста</value>
+  </data>
+  <data name="PriceHistoryGroupEmptyDescription" xml:space="preserve">
+    <value>Как только цена изменится повторно, здесь появятся предыдущие значения.</value>
+  </data>
+  <data name="PriceHistoryCurrentPriceLabel" xml:space="preserve">
+    <value>Текущая цена: </value>
+  </data>
+  <data name="PriceHistoryColumnDate" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="PriceHistoryColumnOldPrice" xml:space="preserve">
+    <value>Старая</value>
+  </data>
+  <data name="PriceHistoryColumnNewPrice" xml:space="preserve">
+    <value>Новая</value>
+  </data>
+  <data name="PriceHistoryColumnSource" xml:space="preserve">
+    <value>Источник</value>
+  </data>
+  <data name="PriceHistoryNewPriceLabel" xml:space="preserve">
+    <value>Новая цена</value>
+  </data>
+  <data name="AnalyticsChartModePie" xml:space="preserve">
+    <value>Круг</value>
+  </data>
+  <data name="AnalyticsChartModeColumns" xml:space="preserve">
+    <value>Столбцы</value>
+  </data>
+  <data name="AnalyticsChartModeTrend" xml:space="preserve">
+    <value>Тренд</value>
+  </data>
+  <data name="AnalyticsTotalLabel" xml:space="preserve">
+    <value>Итого:</value>
+  </data>
+  <data name="SettingsIconDatabase" xml:space="preserve">
+    <value>DB</value>
+  </data>
+  <data name="SettingsIconDirectory" xml:space="preserve">
+    <value>DIR</value>
+  </data>
+  <data name="SettingsIconUi" xml:space="preserve">
+    <value>UI</value>
+  </data>
+  <data name="SettingsIconApi" xml:space="preserve">
+    <value>API</value>
+  </data>
+  <data name="SplashWindowTitle" xml:space="preserve">
+    <value>BizOptimizer - Загрузка</value>
+  </data>
+  <data name="SplashWindowTagline" xml:space="preserve">
+    <value>Система управления бизнесом</value>
+  </data>
+  <data name="SplashLoadingDefaultText" xml:space="preserve">
+    <value>Инициализация приложения...</value>
+  </data>
+  <data name="SplashTimerLabel" xml:space="preserve">
+    <value>⌛ Время загрузки: </value>
+  </data>
+  <data name="SplashTimerInitial" xml:space="preserve">
+    <value>0.0 сек</value>
+  </data>
+  <data name="SplashVersionLabel" xml:space="preserve">
+    <value> | Версия 1.0.0</value>
+  </data>
+  <data name="SplashLoadingComplete" xml:space="preserve">
+    <value>✅ Загрузка завершена!</value>
+  </data>
+  <data name="SplashTimerFormat" xml:space="preserve">
+    <value>{0:F1} сек</value>
+  </data>
+  <data name="AppUnexpectedErrorMessageFormat" xml:space="preserve">
+    <value>Произошла непредвиденная ошибка:
+
+{0}</value>
+  </data>
+  <data name="AppCriticalErrorTitle" xml:space="preserve">
+    <value>Критическая ошибка</value>
+  </data>
+  <data name="AppStartupStatusServices" xml:space="preserve">
+    <value>Запускаем сервисы BizOptimizer...</value>
+  </data>
+  <data name="AppStartupStatusMySql" xml:space="preserve">
+    <value>Проверяем MySQL и структуру базы...</value>
+  </data>
+  <data name="AppStartupMySqlFailedFormat" xml:space="preserve">
+    <value>Не удалось запустить MySQL-сервис.
+{0}</value>
+  </data>
+  <data name="AppStartupMigrationsFailedFormat" xml:space="preserve">
+    <value>Не удалось выполнить миграции базы данных.
+{0}</value>
+  </data>
+  <data name="AppStartupCannotContinueMessageFormat" xml:space="preserve">
+    <value>Приложение не может продолжить работу.
+
+{0}
+
+Проверьте настройки и повторите запуск.</value>
+  </data>
+  <data name="AppStartupDbErrorTitle" xml:space="preserve">
+    <value>Ошибка инициализации базы данных</value>
+  </data>
+  <data name="AppStartupStatusBackend" xml:space="preserve">
+    <value>Проверяем Backend API...</value>
+  </data>
+  <data name="AppStartupBackendStarting" xml:space="preserve">
+    <value>Backend запускается...</value>
+  </data>
+  <data name="AppStartupStatusSeed" xml:space="preserve">
+    <value>Подготавливаем справочники и seed-данные...</value>
+  </data>
+  <data name="AppStartupStatusMainWindow" xml:space="preserve">
+    <value>Готовим рабочее окно приложения...</value>
+  </data>
+  <data name="AppSeedMissingFormat" xml:space="preserve">
+    <value>Отсутствуют seed-файлы:
+{0}
+
+Убедитесь, что папка data/ содержит необходимые шаблоны.</value>
+  </data>
+  <data name="AppSeedErrorsFormat" xml:space="preserve">
+    <value>При загрузке seed-данных возникли ошибки:
+{0}</value>
+  </data>
+  <data name="AppSeedDialogTitle" xml:space="preserve">
+    <value>Импорт основных данных</value>
+  </data>
+  <data name="AppDatabaseUrlMissing" xml:space="preserve">
+    <value>DATABASE_URL не задан. Укажите корректную строку подключения MySQL в файле .env.</value>
+  </data>
+  <data name="AppDetailsMissing" xml:space="preserve">
+    <value>Детали не получены.</value>
+  </data>
+  <data name="ProductsDeleteSelectPrompt" xml:space="preserve">
+    <value>Выберите продукт, который нужно удалить.</value>
+  </data>
+  <data name="ProductsDeleteHintTitle" xml:space="preserve">
+    <value>Подсказка</value>
+  </data>
+  <data name="ProductsDeleteConfirmFormat" xml:space="preserve">
+    <value>Удалить продукт «{0}»?</value>
+  </data>
+  <data name="ProductsDeleteConfirmTitle" xml:space="preserve">
+    <value>Подтверждение удаления</value>
+  </data>
+  <data name="CommonHintTitle" xml:space="preserve">
+    <value>Подсказка</value>
+  </data>
+  <data name="CommonErrorTitle" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="CommonConfirmDeleteTitle" xml:space="preserve">
+    <value>Подтверждение удаления</value>
+  </data>
+  <data name="ExpensesAddProductPrompt" xml:space="preserve">
+    <value>Сначала добавьте продукты в каталог, чтобы фиксировать расходы.</value>
+  </data>
+  <data name="ExpensesDeleteSelectPrompt" xml:space="preserve">
+    <value>Выберите строку, которую нужно удалить.</value>
+  </data>
+  <data name="ExpensesDeleteConfirmFormat" xml:space="preserve">
+    <value>Удалить расход по позиции «{0}»?</value>
+  </data>
+  <data name="ExpensesDeleteErrorFormat" xml:space="preserve">
+    <value>Ошибка удаления: {0}</value>
+  </data>
+  <data name="ExpensesSelectProductPrompt" xml:space="preserve">
+    <value>Выберите продукт из списка или добавьте его в каталог.</value>
+  </data>
+  <data name="ExpensesQtyMustBePositive" xml:space="preserve">
+    <value>Количество должно быть больше нуля.</value>
+  </data>
+  <data name="ExpensesSaveErrorPrefix" xml:space="preserve">
+    <value>Ошибка: {0}</value>
+  </data>
+  <data name="ExpensesSaveErrorAdvice" xml:space="preserve">
+    <value>Проверьте корректность данных.</value>
+  </data>
+  <data name="ExpensesSaveErrorTitle" xml:space="preserve">
+    <value>Ошибка сохранения</value>
+  </data>
+  <data name="CommonValidationTitle" xml:space="preserve">
+    <value>Проверка данных</value>
+  </data>
+  <data name="CommonSaveErrorTitle" xml:space="preserve">
+    <value>Ошибка сохранения</value>
+  </data>
+  <data name="CommonDeleteErrorTitle" xml:space="preserve">
+    <value>Ошибка удаления</value>
+  </data>
+  <data name="ProductsValidationNameRequired" xml:space="preserve">
+    <value>Название продукта обязательно.</value>
+  </data>
+  <data name="ProductsValidationUnitRequired" xml:space="preserve">
+    <value>Единица измерения обязательна.</value>
+  </data>
+  <data name="ProductsValidationPricePositive" xml:space="preserve">
+    <value>Цена не может быть отрицательной.</value>
+  </data>
+  <data name="ProductsToastSaved" xml:space="preserve">
+    <value>Продукт сохранён</value>
+  </data>
+  <data name="ProductsToastDeleted" xml:space="preserve">
+    <value>Продукт удалён</value>
+  </data>
+  <data name="StatusSourceProducts" xml:space="preserve">
+    <value>Каталог продуктов</value>
+  </data>
+  <data name="PriceHistoryUpdateTitle" xml:space="preserve">
+    <value>Обновление цены</value>
+  </data>
+  <data name="PriceHistoryUpdatePricePositive" xml:space="preserve">
+    <value>Цена должна быть больше нуля.</value>
+  </data>
+  <data name="PriceHistoryProductNotFound" xml:space="preserve">
+    <value>Продукт не найден.</value>
+  </data>
+  <data name="PriceHistoryPriceUpdatedFormat" xml:space="preserve">
+    <value>Цена обновлена для {0}</value>
+  </data>
+  <data name="StatusSourcePriceHistory" xml:space="preserve">
+    <value>История цен</value>
+  </data>
+  <data name="PriceHistoryErrorTitle" xml:space="preserve">
+    <value>История цен</value>
+  </data>
+  <data name="MainWindowBackendChecking" xml:space="preserve">
+    <value>Проверяем подключение к backend...</value>
+  </data>
+  <data name="MainWindowDataNotLoaded" xml:space="preserve">
+    <value>Данные ещё не загружены</value>
+  </data>
+  <data name="MainWindowSyncNotRun" xml:space="preserve">
+    <value>Синхронизация ещё не выполнялась</value>
+  </data>
+  <data name="MainWindowBackendOnline" xml:space="preserve">
+    <value>Backend подключён</value>
+  </data>
+  <data name="MainWindowBackendOffline" xml:space="preserve">
+    <value>Backend недоступен</value>
+  </data>
+  <data name="MainWindowDataUpdatedFormat" xml:space="preserve">
+    <value>Данные обновлены: {0:dd.MM.yyyy HH:mm}{1}</value>
+  </data>
+  <data name="MainWindowSyncUpdatedFormat" xml:space="preserve">
+    <value>Синхронизация: {0:dd.MM.yyyy HH:mm}</value>
+  </data>
+  <data name="ExpensesExportTitle" xml:space="preserve">
+    <value>Экспорт расходов</value>
+  </data>
+  <data name="ExpensesExportNoData" xml:space="preserve">
+    <value>Нет данных для экспорта.</value>
+  </data>
+  <data name="ExpensesExportCsvFilter" xml:space="preserve">
+    <value>CSV файлы (*.csv)|*.csv</value>
+  </data>
+  <data name="ExpensesExportExcelFilter" xml:space="preserve">
+    <value>Excel файлы (*.xlsx)|*.xlsx</value>
+  </data>
+  <data name="ExpensesExportSuccess" xml:space="preserve">
+    <value>Файл успешно сохранён.</value>
+  </data>
+  <data name="ExpensesDeleteDialogTitle" xml:space="preserve">
+    <value>Удаление расхода</value>
+  </data>
+  <data name="StatusSourceExpenses" xml:space="preserve">
+    <value>Журнал расходов</value>
+  </data>
+  <data name="ExpensesJournalErrorTitle" xml:space="preserve">
+    <value>Журнал расходов</value>
+  </data>
+  <data name="AnalyticsUnknownProduct" xml:space="preserve">
+    <value>Без названия</value>
+  </data>
+  <data name="StatusSourceAnalytics" xml:space="preserve">
+    <value>Аналитика расходов</value>
+  </data>
+</root>

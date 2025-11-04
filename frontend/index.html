@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчеты по складу</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 20px; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2 { color: #444; }
+        .login-form, .report-section { border: 1px solid #ddd; padding: 15px; margin-top: 20px; border-radius: 5px; }
+        input[type="text"], input[type="password"], input[type="date"] { width: 250px; padding: 8px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 9px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        #error-panel { color: red; margin-top: 15px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Панель отчетов</h1>
+
+        <div id="login-section" class="login-form">
+            <h2>Вход в систему</h2>
+            <input type="text" id="username" placeholder="Email" value="admin1@gs.com">
+            <input type="password" id="password" placeholder="Пароль" value="admin">
+            <button onclick="login()">Войти</button>
+        </div>
+
+        <div id="reports-container" class="hidden">
+            <div class="report-section">
+                <h2>Отчет: Текущие остатки на складе</h2>
+                <button onclick="fetchStockReport()">Загрузить остатки</button>
+                <div id="stock-report"></div>
+            </div>
+
+            <div class="report-section">
+                <h2>Отчет: Движение ингредиентов</h2>
+                <label for="start-date">С:</label>
+                <input type="date" id="start-date">
+                <label for="end-date">По:</label>
+                <input type="date" id="end-date">
+                <button onclick="fetchMovementReport()">Сформировать отчет</button>
+                <div id="movement-report"></div>
+            </div>
+        </div>
+        
+        <div id="error-panel"></div>
+
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000";
+        let apiToken = null;
+
+        // Устанавливаем сегодняшнюю дату в поле end-date
+        document.getElementById('end-date').valueAsDate = new Date();
+        // Устанавливаем дату 30 дней назад в поле start-date
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        document.getElementById('start-date').valueAsDate = thirtyDaysAgo;
+
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorPanel = document.getElementById('error-panel');
+            errorPanel.textContent = '';
+
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `Ошибка ${response.status}`);
+                }
+
+                const data = await response.json();
+                apiToken = data.access_token;
+
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('reports-container').classList.remove('hidden');
+
+            } catch (error) {
+                errorPanel.textContent = `Ошибка входа: ${error.message}`;
+            }
+        }
+
+        async function fetchStockReport() {
+            const reportDiv = document.getElementById('stock-report');
+            const errorPanel = document.getElementById('error-panel');
+            reportDiv.innerHTML = '';
+            errorPanel.textContent = '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/inventory-reports/stock`, {
+                    headers: { 'Authorization': `Bearer ${apiToken}` }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `Ошибка ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderTable(reportDiv, ['ID', 'Название', 'Остаток', 'Ед. изм.'], data.map(item => [item.id, item.name, item.current_stock, item.unit]));
+
+            } catch (error) {
+                errorPanel.textContent = `Ошибка загрузки отчета: ${error.message}`;
+            }
+        }
+
+        async function fetchMovementReport() {
+            const reportDiv = document.getElementById('movement-report');
+            const errorPanel = document.getElementById('error-panel');
+            reportDiv.innerHTML = '';
+            errorPanel.textContent = '';
+
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('end-date').value;
+
+            if (!startDate || !endDate) {
+                errorPanel.textContent = 'Пожалуйста, выберите начальную и конечную даты.';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/inventory-reports/movement?start_date=${startDate}&end_date=${endDate}`, {
+                    headers: { 'Authorization': `Bearer ${apiToken}` }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `Ошибка ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderTable(reportDiv, ['ID', 'Название ингредиента', 'Всего израсходовано', 'Ед. изм.'], data.report_data.map(item => [item.ingredient_id, item.ingredient_name, item.total_consumed, item.unit]));
+
+            } catch (error) {
+                errorPanel.textContent = `Ошибка загрузки отчета: ${error.message}`;
+            }
+        }
+
+        function renderTable(container, headers, rows) {
+            const table = document.createElement('table');
+            const thead = document.createElement('thead');
+            const tbody = document.createElement('tbody');
+            
+            const headerRow = document.createElement('tr');
+            headers.forEach(headerText => {
+                const th = document.createElement('th');
+                th.textContent = headerText;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+
+            rows.forEach(rowData => {
+                const row = document.createElement('tr');
+                rowData.forEach(cellData => {
+                    const td = document.createElement('td');
+                    td.textContent = cellData;
+                    row.appendChild(td);
+                });
+                tbody.appendChild(row);
+            });
+
+            table.appendChild(thead);
+            table.appendChild(tbody);
+            container.appendChild(table);
+        }
+    </script>
+
+</body>
+</html>
