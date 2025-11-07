@@ -39,11 +39,14 @@ public class DesktopExpense
     public decimal Total { get; set; }
     public string Source { get; set; } = string.Empty;
     public DateTime UpdatedAt { get; set; }
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
 
 public class DesktopExpenseCreate
 {
     public int ProductId { get; set; }
+    public DateTime Ts { get; set; } = DateTime.UtcNow;
     public decimal Qty { get; set; }
     public string Unit { get; set; } = string.Empty;
     public decimal UnitPrice { get; set; }
@@ -114,8 +117,12 @@ public interface IBackendClient
     Task<bool> DeleteProductAsync(int id, CancellationToken cancellationToken = default);
     
     // Expenses
-    Task<List<DesktopExpense>> GetExpensesAsync(CancellationToken cancellationToken = default);
+    Task<List<DesktopExpense>> GetExpensesAsync(bool includeDeleted = false, DateTime? updatedAfter = null, CancellationToken cancellationToken = default);
     Task<DesktopExpense?> CreateExpenseAsync(DesktopExpenseCreate expense, CancellationToken cancellationToken = default);
+    Task<DesktopExpense?> UpdateExpenseAsync(int id, DesktopExpenseCreate expense, CancellationToken cancellationToken = default);
+    Task<bool> DeleteExpenseAsync(int id, CancellationToken cancellationToken = default);
+    Task<DesktopExpense?> RestoreExpenseAsync(int id, CancellationToken cancellationToken = default);
+    Task<bool> PurgeExpenseAsync(int id, CancellationToken cancellationToken = default);
     
     // Categories
     Task<List<DesktopCategory>> GetCategoriesAsync(CancellationToken cancellationToken = default);
@@ -137,6 +144,11 @@ public class BackendClient : IBackendClient
 {
     private readonly HttpClient _httpClient;
     private string? _authToken;
+    private static readonly JsonSerializerOptions SnakeCaseJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        DictionaryKeyPolicy = JsonNamingPolicy.SnakeCaseLower,
+    };
 
     public BackendClient(HttpClient httpClient)
     {
@@ -208,7 +220,7 @@ public class BackendClient : IBackendClient
     {
         try
         {
-            var products = await _httpClient.GetFromJsonAsync<List<DesktopProduct>>("/desktop/products", cancellationToken);
+            var products = await _httpClient.GetFromJsonAsync<List<DesktopProduct>>("/desktop/products", SnakeCaseJsonOptions, cancellationToken);
             return products ?? new List<DesktopProduct>();
         }
         catch
@@ -221,12 +233,12 @@ public class BackendClient : IBackendClient
     {
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync("/desktop/products", product, cancellationToken);
+            using var response = await _httpClient.PostAsJsonAsync("/desktop/products", product, SnakeCaseJsonOptions, cancellationToken);
             
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return await response.Content.ReadFromJsonAsync<DesktopProduct>(cancellationToken: cancellationToken);
+            return await response.Content.ReadFromJsonAsync<DesktopProduct>(SnakeCaseJsonOptions, cancellationToken);
         }
         catch
         {
@@ -238,12 +250,12 @@ public class BackendClient : IBackendClient
     {
         try
         {
-            using var response = await _httpClient.PutAsJsonAsync($"/desktop/products/{id}", product, cancellationToken);
+            using var response = await _httpClient.PutAsJsonAsync($"/desktop/products/{id}", product, SnakeCaseJsonOptions, cancellationToken);
             
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return await response.Content.ReadFromJsonAsync<DesktopProduct>(cancellationToken: cancellationToken);
+            return await response.Content.ReadFromJsonAsync<DesktopProduct>(SnakeCaseJsonOptions, cancellationToken);
         }
         catch
         {
@@ -264,11 +276,16 @@ public class BackendClient : IBackendClient
         }
     }
 
-    public async Task<List<DesktopExpense>> GetExpensesAsync(CancellationToken cancellationToken = default)
+    public async Task<List<DesktopExpense>> GetExpensesAsync(bool includeDeleted = false, DateTime? updatedAfter = null, CancellationToken cancellationToken = default)
     {
         try
         {
-            var expenses = await _httpClient.GetFromJsonAsync<List<DesktopExpense>>("/desktop/expenses", cancellationToken);
+            var url = $"/desktop/expenses?include_deleted={(includeDeleted ? "true" : "false")}";
+            if (updatedAfter.HasValue)
+            {
+                url += $"&updated_after={Uri.EscapeDataString(updatedAfter.Value.ToString("O"))}";
+            }
+            var expenses = await _httpClient.GetFromJsonAsync<List<DesktopExpense>>(url, SnakeCaseJsonOptions, cancellationToken);
             return expenses ?? new List<DesktopExpense>();
         }
         catch
@@ -281,12 +298,12 @@ public class BackendClient : IBackendClient
     {
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync("/desktop/expenses", expense, cancellationToken);
+            using var response = await _httpClient.PostAsJsonAsync("/desktop/expenses", expense, SnakeCaseJsonOptions, cancellationToken);
             
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return await response.Content.ReadFromJsonAsync<DesktopExpense>(cancellationToken: cancellationToken);
+            return await response.Content.ReadFromJsonAsync<DesktopExpense>(SnakeCaseJsonOptions, cancellationToken);
         }
         catch
         {
@@ -294,11 +311,71 @@ public class BackendClient : IBackendClient
         }
     }
 
+    public async Task<DesktopExpense?> UpdateExpenseAsync(int id, DesktopExpenseCreate expense, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PutAsJsonAsync($"/desktop/expenses/{id}", expense, SnakeCaseJsonOptions, cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            return await response.Content.ReadFromJsonAsync<DesktopExpense>(SnakeCaseJsonOptions, cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> DeleteExpenseAsync(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.DeleteAsync($"/desktop/expenses/{id}", cancellationToken);
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public async Task<DesktopExpense?> RestoreExpenseAsync(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsync($"/desktop/expenses/{id}/restore", null, cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            return await response.Content.ReadFromJsonAsync<DesktopExpense>(SnakeCaseJsonOptions, cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> PurgeExpenseAsync(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.DeleteAsync($"/desktop/expenses/{id}/purge", cancellationToken);
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public async Task<List<DesktopCategory>> GetCategoriesAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            var categories = await _httpClient.GetFromJsonAsync<List<DesktopCategory>>("/desktop/categories", cancellationToken);
+            var categories = await _httpClient.GetFromJsonAsync<List<DesktopCategory>>("/desktop/categories", SnakeCaseJsonOptions, cancellationToken);
             return categories ?? new List<DesktopCategory>();
         }
         catch
@@ -311,7 +388,7 @@ public class BackendClient : IBackendClient
     {
         try
         {
-            var ingredients = await _httpClient.GetFromJsonAsync<List<DesktopIngredient>>("/desktop/ingredients", cancellationToken);
+            var ingredients = await _httpClient.GetFromJsonAsync<List<DesktopIngredient>>("/desktop/ingredients", SnakeCaseJsonOptions, cancellationToken);
             return ingredients ?? new List<DesktopIngredient>();
         }
         catch
@@ -324,7 +401,7 @@ public class BackendClient : IBackendClient
     {
         try
         {
-            var history = await _httpClient.GetFromJsonAsync<List<DesktopPriceHistory>>($"/desktop/price-history/{productId}", cancellationToken);
+            var history = await _httpClient.GetFromJsonAsync<List<DesktopPriceHistory>>($"/desktop/price-history/{productId}", SnakeCaseJsonOptions, cancellationToken);
             return history ?? new List<DesktopPriceHistory>();
         }
         catch
@@ -342,7 +419,7 @@ public class BackendClient : IBackendClient
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return await response.Content.ReadFromJsonAsync<SyncResult>(cancellationToken: cancellationToken);
+            return await response.Content.ReadFromJsonAsync<SyncResult>(SnakeCaseJsonOptions, cancellationToken);
         }
         catch
         {

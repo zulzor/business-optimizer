@@ -43,7 +43,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             return false;
         }
 
-        // Р СџРЎР‚Р С•Р Р†Р ВµРЎР‚РЎРЏР ВµР С Р С‘ РЎРѓР С•Р В·Р Т‘Р В°Р ВµР С Р Р†Р С‘РЎР‚РЎвЂљРЎС“Р В°Р В»РЎРЉР Р…Р С•Р Вµ Р С•Р С”РЎР‚РЎС“Р В¶Р ВµР Р…Р С‘Р Вµ Р ВµРЎРѓР В»Р С‘ Р Р…РЎС“Р В¶Р Р…Р С•
         var venvSetupResult = await EnsureVirtualEnvironmentAsync(repositoryRoot, cancellationToken);
         if (!venvSetupResult.Success)
         {
@@ -60,7 +59,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             return false;
         }
 
-        // Р СџРЎР‚Р С•Р Р†Р ВµРЎР‚РЎРЏР ВµР С Р Р†Р С‘РЎР‚РЎвЂљРЎС“Р В°Р В»РЎРЉР Р…Р С•Р Вµ Р С•Р С”РЎР‚РЎС“Р В¶Р ВµР Р…Р С‘Р Вµ
         var venvPython = Path.Combine(repositoryRoot, ".venv", "Scripts", "python.exe");
         if (File.Exists(venvPython))
         {
@@ -79,7 +77,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             CreateNoWindow = true,
         };
 
-        // Р СњР В°РЎРѓРЎвЂљРЎР‚Р С•Р в„–Р С”Р В° Р С—Р ВµРЎР‚Р ВµР СР ВµР Р…Р Р…РЎвЂ№РЎвЂ¦ Р С•Р С”РЎР‚РЎС“Р В¶Р ВµР Р…Р С‘РЎРЏ Р Т‘Р В»РЎРЏ MySQL
         startInfo.EnvironmentVariables["DATABASE_HOSTNAME"] = "localhost";
         startInfo.EnvironmentVariables["DATABASE_PORT"] = "3307";
         startInfo.EnvironmentVariables["DATABASE_NAME"] = "biznes_optimizer";
@@ -90,9 +87,7 @@ public sealed class BackendProcessHost : IAsyncDisposable
         startInfo.EnvironmentVariables["ALGORITHM"] = "HS256";
         startInfo.EnvironmentVariables["ACCESS_TOKEN_EXPIRE_MINUTES"] = "30";
         startInfo.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
-        startInfo.EnvironmentVariables["DISABLE_AI"] = "1"; // Р С›РЎвЂљР С”Р В»РЎР‹РЎвЂЎР В°Р ВµР С AI Р Т‘Р В»РЎРЏ Р В±РЎвЂ№РЎРѓРЎвЂљРЎР‚Р С•Р С–Р С• Р В·Р В°Р С—РЎС“РЎРѓР С”Р В°
         
-        // Р С™Р С•Р С—Р С‘РЎР‚РЎС“Р ВµР С Р С—Р ВµРЎР‚Р ВµР СР ВµР Р…Р Р…РЎвЂ№Р Вµ Р С•Р С”РЎР‚РЎС“Р В¶Р ВµР Р…Р С‘РЎРЏ Р С‘Р В· РЎвЂљР ВµР С”РЎС“РЎвЂ°Р ВµР С–Р С• Р С—РЎР‚Р С•РЎвЂ Р ВµРЎРѓРЎРѓР В°
         foreach (System.Collections.DictionaryEntry env in Environment.GetEnvironmentVariables())
         {
             var key = env.Key.ToString();
@@ -155,7 +150,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
         _process.BeginOutputReadLine();
         _process.BeginErrorReadLine();
 
-        // Р вЂРЎвЂ№РЎРѓРЎвЂљРЎР‚Р В°РЎРЏ Р С—РЎР‚Р С•Р Р†Р ВµРЎР‚Р С”Р В° РЎРѓ Р СР С‘Р Р…Р С‘Р СР В°Р В»РЎРЉР Р…РЎвЂ№Р С Р С•Р В¶Р С‘Р Т‘Р В°Р Р…Р С‘Р ВµР С
         for (var attempt = 0; attempt < 10; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -181,7 +175,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
         }
 
-        // Р СџРЎР‚Р С‘Р В»Р С•Р В¶Р ВµР Р…Р С‘Р Вµ РЎР‚Р В°Р В±Р С•РЎвЂљР В°Р ВµРЎвЂљ Р Р† Р В°Р Р†РЎвЂљР С•Р Р…Р С•Р СР Р…Р С•Р С РЎР‚Р ВµР В¶Р С‘Р СР Вµ
         _logger.LogInformation("Backend not available - app running in offline mode.");
         return false;
     }
@@ -255,18 +248,15 @@ public sealed class BackendProcessHost : IAsyncDisposable
         var venvPath = Path.Combine(repositoryRoot, ".venv");
         var venvPython = Path.Combine(venvPath, "Scripts", "python.exe");
 
-        // Р вЂўРЎРѓР В»Р С‘ Р Р†Р С‘РЎР‚РЎвЂљРЎС“Р В°Р В»РЎРЉР Р…Р С•Р Вµ Р С•Р С”РЎР‚РЎС“Р В¶Р ВµР Р…Р С‘Р Вµ РЎС“Р В¶Р Вµ РЎРѓРЎС“РЎвЂ°Р ВµРЎРѓРЎвЂљР Р†РЎС“Р ВµРЎвЂљ
         if (File.Exists(venvPython))
         {
             _logger.LogInformation("Virtual environment already exists at {VenvPath}", venvPath);
             
-            // Р СџРЎР‚Р С•Р Р†Р ВµРЎР‚РЎРЏР ВµР С, РЎС“РЎРѓРЎвЂљР В°Р Р…Р С•Р Р†Р В»Р ВµР Р…РЎвЂ№ Р В»Р С‘ Р В·Р В°Р Р†Р С‘РЎРѓР С‘Р СР С•РЎРѓРЎвЂљР С‘
             if (await CheckDependenciesAsync(venvPython, repositoryRoot, cancellationToken))
             {
                 return new VenvSetupResult(true, venvPython, null);
             }
             
-            // Р вЂўРЎРѓР В»Р С‘ Р В·Р В°Р Р†Р С‘РЎРѓР С‘Р СР С•РЎРѓРЎвЂљР С‘ Р Р…Р Вµ РЎС“РЎРѓРЎвЂљР В°Р Р…Р С•Р Р†Р В»Р ВµР Р…РЎвЂ№, РЎС“РЎРѓРЎвЂљР В°Р Р…Р В°Р Р†Р В»Р С‘Р Р†Р В°Р ВµР С Р С‘РЎвЂ¦
             _logger.LogInformation("Installing Python dependencies...");
             if (await InstallDependenciesAsync(venvPython, repositoryRoot, cancellationToken))
             {
@@ -276,7 +266,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             return new VenvSetupResult(false, null, "Failed to install Python dependencies");
         }
 
-        // Р РЋР С•Р В·Р Т‘Р В°Р ВµР С Р Р†Р С‘РЎР‚РЎвЂљРЎС“Р В°Р В»РЎРЉР Р…Р С•Р Вµ Р С•Р С”РЎР‚РЎС“Р В¶Р ВµР Р…Р С‘Р Вµ
         _logger.LogInformation("Creating virtual environment at {VenvPath}", venvPath);
         
         var systemPython = ResolvePythonExecutable();
@@ -285,7 +274,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             return new VenvSetupResult(false, null, "System Python not found");
         }
 
-        // Р РЋР С•Р В·Р Т‘Р В°Р ВµР С venv
         var createVenvInfo = new ProcessStartInfo
         {
             FileName = systemPython,
@@ -313,7 +301,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
                 return new VenvSetupResult(false, null, $"Failed to create virtual environment: {error}");
             }
 
-            // Р Р€РЎРѓРЎвЂљР В°Р Р…Р В°Р Р†Р В»Р С‘Р Р†Р В°Р ВµР С Р В·Р В°Р Р†Р С‘РЎРѓР С‘Р СР С•РЎРѓРЎвЂљР С‘
             if (File.Exists(venvPython) && await InstallDependenciesAsync(venvPython, repositoryRoot, cancellationToken))
             {
                 return new VenvSetupResult(true, venvPython, null);
@@ -375,7 +362,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
                 return false;
             }
 
-            // Р Р€РЎРѓРЎвЂљР В°Р Р…Р В°Р Р†Р В»Р С‘Р Р†Р В°Р ВµР С Р С”РЎР‚Р С‘РЎвЂљР С‘РЎвЂЎР ВµРЎРѓР С”Р С‘ Р Р†Р В°Р В¶Р Р…РЎвЂ№Р Вµ Р С—Р В°Р С”Р ВµРЎвЂљРЎвЂ№ Р Р†Р С”Р В»РЎР‹РЎвЂЎР В°РЎРЏ MySQL Р Т‘РЎР‚Р В°Р в„–Р Р†Р ВµРЎР‚
             var criticalPackages = "fastapi uvicorn sqlalchemy pydantic-settings python-multipart pymysql alembic";
             
             var installInfo = new ProcessStartInfo
@@ -392,7 +378,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             using var process = Process.Start(installInfo);
             if (process is null) return false;
 
-            // Р Р€Р Р†Р ВµР В»Р С‘РЎвЂЎР С‘Р Р†Р В°Р ВµР С Р Р†РЎР‚Р ВµР СРЎРЏ Р С•Р В¶Р С‘Р Т‘Р В°Р Р…Р С‘РЎРЏ Р Т‘Р В»РЎРЏ РЎС“РЎРѓРЎвЂљР В°Р Р…Р С•Р Р†Р С”Р С‘ MySQL Р Т‘РЎР‚Р В°Р в„–Р Р†Р ВµРЎР‚Р С•Р Р†
             var timeoutTask = Task.Delay(TimeSpan.FromSeconds(60), cancellationToken);
             var processTask = process.WaitForExitAsync(cancellationToken);
             
@@ -415,7 +400,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
                 var error = await process.StandardError.ReadToEndAsync();
                 _logger.LogError("Failed to install critical dependencies: {Error}", error);
                 
-                // Р СџР С•Р С—РЎР‚Р С•Р В±РЎС“Р ВµР С РЎС“РЎРѓРЎвЂљР В°Р Р…Р С•Р Р†Р С‘РЎвЂљРЎРЉ Р С—Р В°Р С”Р ВµРЎвЂљРЎвЂ№ Р С—Р С• Р С•РЎвЂљР Т‘Р ВµР В»РЎРЉР Р…Р С•РЎРѓРЎвЂљР С‘
                 return await InstallPackagesIndividually(pythonPath, repositoryRoot, cancellationToken);
             }
         }
@@ -467,7 +451,6 @@ public sealed class BackendProcessHost : IAsyncDisposable
             }
         }
 
-        // Р РЋРЎвЂЎР С‘РЎвЂљР В°Р ВµР С РЎС“РЎРѓР С—Р ВµРЎв‚¬Р Р…РЎвЂ№Р С Р ВµРЎРѓР В»Р С‘ РЎС“РЎРѓРЎвЂљР В°Р Р…Р С•Р Р†Р В»Р ВµР Р…Р С• РЎвЂ¦Р С•РЎвЂљРЎРЏ Р В±РЎвЂ№ 5 Р С‘Р В· 7 Р С—Р В°Р С”Р ВµРЎвЂљР С•Р Р†
         return successCount >= 5;
     }
 

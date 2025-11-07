@@ -23,6 +23,7 @@ public static class Strings
     public static string AppSeedErrorsFormat => Get(nameof(AppSeedErrorsFormat));
     public static string AppSeedMissingFormat => Get(nameof(AppSeedMissingFormat));
     public static string AppStartupBackendStarting => Get(nameof(AppStartupBackendStarting));
+    public static string AppStartupStatusSync => Get(nameof(AppStartupStatusSync));
     public static string AppStartupCannotContinueMessageFormat => Get(nameof(AppStartupCannotContinueMessageFormat));
     public static string AppStartupDbErrorTitle => Get(nameof(AppStartupDbErrorTitle));
     public static string AppStartupMigrationsFailedFormat => Get(nameof(AppStartupMigrationsFailedFormat));
@@ -64,7 +65,9 @@ public static class Strings
     public static string ExpensesEditHint => Get(nameof(ExpensesEditHint));
     public static string ExpensesEmptyDescription => Get(nameof(ExpensesEmptyDescription));
     public static string ExpensesEmptyTitle => Get(nameof(ExpensesEmptyTitle));
+    public static string ExpensesExportCsvButton => Get(nameof(ExpensesExportCsvButton));
     public static string ExpensesExportCsvFilter => Get(nameof(ExpensesExportCsvFilter));
+    public static string ExpensesExportExcelButton => Get(nameof(ExpensesExportExcelButton));
     public static string ExpensesExportExcelFilter => Get(nameof(ExpensesExportExcelFilter));
     public static string ExpensesExportNoData => Get(nameof(ExpensesExportNoData));
     public static string ExpensesExportSuccess => Get(nameof(ExpensesExportSuccess));
@@ -73,6 +76,7 @@ public static class Strings
     public static string ExpensesFilterProductLabel => Get(nameof(ExpensesFilterProductLabel));
     public static string ExpensesFilterToLabel => Get(nameof(ExpensesFilterToLabel));
     public static string ExpensesFooterHint => Get(nameof(ExpensesFooterHint));
+    public static string ExpensesHeadingIcon => Get(nameof(ExpensesHeadingIcon));
     public static string ExpensesHeadingSubtitle => Get(nameof(ExpensesHeadingSubtitle));
     public static string ExpensesJournalErrorTitle => Get(nameof(ExpensesJournalErrorTitle));
     public static string ExpensesQtyMustBePositive => Get(nameof(ExpensesQtyMustBePositive));
@@ -116,6 +120,7 @@ public static class Strings
     public static string PriceHistoryErrorTitle => Get(nameof(PriceHistoryErrorTitle));
     public static string PriceHistoryGroupEmptyDescription => Get(nameof(PriceHistoryGroupEmptyDescription));
     public static string PriceHistoryGroupEmptyTitle => Get(nameof(PriceHistoryGroupEmptyTitle));
+    public static string PriceHistoryHeadingIcon => Get(nameof(PriceHistoryHeadingIcon));
     public static string PriceHistoryHeadingSubtitle => Get(nameof(PriceHistoryHeadingSubtitle));
     public static string PriceHistoryHeadingTitle => Get(nameof(PriceHistoryHeadingTitle));
     public static string PriceHistoryNewPriceLabel => Get(nameof(PriceHistoryNewPriceLabel));
@@ -138,6 +143,7 @@ public static class Strings
     public static string ProductsDeleteHintTitle => Get(nameof(ProductsDeleteHintTitle));
     public static string ProductsDeleteSelectPrompt => Get(nameof(ProductsDeleteSelectPrompt));
     public static string ProductsEmptyDescription => Get(nameof(ProductsEmptyDescription));
+    public static string ProductsEmptyIcon => Get(nameof(ProductsEmptyIcon));
     public static string ProductsEmptyTitle => Get(nameof(ProductsEmptyTitle));
     public static string ProductsFooterHint => Get(nameof(ProductsFooterHint));
     public static string ProductsHeadingSubtitle => Get(nameof(ProductsHeadingSubtitle));
@@ -185,5 +191,9 @@ public static class Strings
     public static string StatusSourceExpenses => Get(nameof(StatusSourceExpenses));
     public static string StatusSourcePriceHistory => Get(nameof(StatusSourcePriceHistory));
     public static string StatusSourceProducts => Get(nameof(StatusSourceProducts));
+    public static string SyncAuthFailedMessage => Get(nameof(SyncAuthFailedMessage));
+    public static string SyncBackendUnavailableMessage => Get(nameof(SyncBackendUnavailableMessage));
+    public static string SyncSummaryFormat => Get(nameof(SyncSummaryFormat));
+    public static string SyncExpensesSummaryFormat => Get(nameof(SyncExpensesSummaryFormat));
+    public static string SyncUnexpectedErrorFormat => Get(nameof(SyncUnexpectedErrorFormat));
 }
-

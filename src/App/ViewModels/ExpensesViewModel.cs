@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -44,23 +44,17 @@ public partial class ExpensesViewModel : ObservableObject
 
     public ObservableCollection<ExpenseRow> Expenses { get; } = new();
 
-    [ObservableProperty]
-    private ExpenseRow? _selectedExpense;
+    [ObservableProperty] private ExpenseRow? _selectedExpense;
 
-    [ObservableProperty]
-    private ProductOption? _filterProduct;
+    [ObservableProperty] private ProductOption? _filterProduct;
 
-    [ObservableProperty]
-    private DateTime? _filterStart;
+    [ObservableProperty] private DateTime? _filterStart;
 
-    [ObservableProperty]
-    private DateTime? _filterEnd;
+    [ObservableProperty] private DateTime? _filterEnd;
 
-    [ObservableProperty]
-    private bool _isBusy;
+    [ObservableProperty] private bool _isBusy;
 
-    [ObservableProperty]
-    private decimal _totalAmount;
+    [ObservableProperty] private decimal _totalAmount;
 
     public async Task InitializeAsync()
     {
@@ -72,21 +66,14 @@ public partial class ExpensesViewModel : ObservableObject
         await LoadProductsAsync();
         SetDefaultFilters();
         await LoadExpensesAsync();
-
         _initialized = true;
     }
 
     [RelayCommand]
-    private async Task RefreshAsync()
-    {
-        await LoadExpensesAsync();
-    }
+    private async Task RefreshAsync() => await LoadExpensesAsync();
 
     [RelayCommand]
-    private async Task ApplyFiltersAsync()
-    {
-        await LoadExpensesAsync();
-    }
+    private async Task ApplyFiltersAsync() => await LoadExpensesAsync();
 
     [RelayCommand]
     private async Task ClearFiltersAsync()
@@ -149,13 +136,14 @@ public partial class ExpensesViewModel : ObservableObject
     {
         if (_lastLoadedExpenses.Count == 0)
         {
-            await _dialogService.ShowInfoAsync("Р­РєСЃРїРѕСЂС‚ СЂР°СЃС…РѕРґРѕРІ", "РќРµС‚ РґР°РЅРЅС‹С… РґР»СЏ СЌРєСЃРїРѕСЂС‚Р°.");
+            await _dialogService.ShowInfoAsync(Strings.ExpensesExportTitle, Strings.ExpensesExportNoData);
             return;
         }
 
         var dialog = new SaveFileDialog
         {
-            Filter = "CSV С„Р°Р№Р»С‹ (*.csv)|*.csv",
+            Title = Strings.ExpensesExportTitle,
+            Filter = Strings.ExpensesExportCsvFilter,
             OverwritePrompt = true,
             FileName = $"expenses_{DateTime.Now:yyyyMMdd_HHmm}.csv"
         };
@@ -169,11 +157,11 @@ public partial class ExpensesViewModel : ObservableObject
         {
             IsBusy = true;
             await _exportService.ExportExpensesToCsvAsync(_lastLoadedExpenses, dialog.FileName);
-            await _dialogService.ShowInfoAsync("Р­РєСЃРїРѕСЂС‚ СЂР°СЃС…РѕРґРѕРІ", "Р¤Р°Р№Р» СѓСЃРїРµС€РЅРѕ СЃРѕС…СЂР°РЅС‘РЅ.");
+            await _dialogService.ShowInfoAsync(Strings.ExpensesExportTitle, Strings.ExpensesExportSuccess);
         }
         catch (Exception ex)
         {
-            await _dialogService.ShowErrorAsync("Р­РєСЃРїРѕСЂС‚ СЂР°СЃС…РѕРґРѕРІ", ex.Message);
+            await _dialogService.ShowErrorAsync(Strings.ExpensesExportTitle, ex.Message);
         }
         finally
         {
@@ -186,13 +174,14 @@ public partial class ExpensesViewModel : ObservableObject
     {
         if (_lastLoadedExpenses.Count == 0)
         {
-            await _dialogService.ShowInfoAsync("Р­РєСЃРїРѕСЂС‚ СЂР°СЃС…РѕРґРѕРІ", "РќРµС‚ РґР°РЅРЅС‹С… РґР»СЏ СЌРєСЃРїРѕСЂС‚Р°.");
+            await _dialogService.ShowInfoAsync(Strings.ExpensesExportTitle, Strings.ExpensesExportNoData);
             return;
         }
 
         var dialog = new SaveFileDialog
         {
-            Filter = "Excel С„Р°Р№Р»С‹ (*.xlsx)|*.xlsx",
+            Title = Strings.ExpensesExportTitle,
+            Filter = Strings.ExpensesExportExcelFilter,
             OverwritePrompt = true,
             FileName = $"expenses_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
         };
@@ -206,11 +195,11 @@ public partial class ExpensesViewModel : ObservableObject
         {
             IsBusy = true;
             await _exportService.ExportExpensesToXlsxAsync(_lastLoadedExpenses, dialog.FileName);
-            await _dialogService.ShowInfoAsync("Р­РєСЃРїРѕСЂС‚ СЂР°СЃС…РѕРґРѕРІ", "Р¤Р°Р№Р» СѓСЃРїРµС€РЅРѕ СЃРѕС…СЂР°РЅС‘РЅ.");
+            await _dialogService.ShowInfoAsync(Strings.ExpensesExportTitle, Strings.ExpensesExportSuccess);
         }
         catch (Exception ex)
         {
-            await _dialogService.ShowErrorAsync("Р­РєСЃРїРѕСЂС‚ СЂР°СЃС…РѕРґРѕРІ", ex.Message);
+            await _dialogService.ShowErrorAsync(Strings.ExpensesExportTitle, ex.Message);
         }
         finally
         {
@@ -229,7 +218,7 @@ public partial class ExpensesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await _dialogService.ShowErrorAsync("РЎРѕС…СЂР°РЅРµРЅРёРµ СЂР°СЃС…РѕРґР°", ex.Message);
+            await _dialogService.ShowErrorAsync(Strings.ExpensesSaveErrorTitle, ex.Message);
             return null;
         }
     }
@@ -243,7 +232,7 @@ public partial class ExpensesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await _dialogService.ShowErrorAsync("РЈРґР°Р»РµРЅРёРµ СЂР°СЃС…РѕРґР°", ex.Message);
+            await _dialogService.ShowErrorAsync(Strings.ExpensesDeleteDialogTitle, ex.Message);
         }
     }
 
@@ -275,21 +264,15 @@ public partial class ExpensesViewModel : ObservableObject
             }
 
             TotalAmount = Math.Round(_lastLoadedExpenses.Sum(e => e.Total), 2);
+            SelectedExpense = highlightId.HasValue
+                ? Expenses.FirstOrDefault(e => e.Id == highlightId.Value)
+                : Expenses.FirstOrDefault();
 
-            if (highlightId.HasValue)
-            {
-                SelectedExpense = Expenses.FirstOrDefault(e => e.Id == highlightId.Value);
-            }
-            else
-            {
-                SelectedExpense = Expenses.FirstOrDefault();
-            }
-
-            _statusService.RecordDataRefresh(DateTime.UtcNow, "Р–СѓСЂРЅР°Р» СЂР°СЃС…РѕРґРѕРІ");
+            _statusService.RecordDataRefresh(DateTime.UtcNow, Strings.StatusSourceExpenses);
         }
         catch (Exception ex)
         {
-            await _dialogService.ShowErrorAsync("Р–СѓСЂРЅР°Р» СЂР°СЃС…РѕРґРѕРІ", ex.Message);
+            await _dialogService.ShowErrorAsync(Strings.ExpensesJournalErrorTitle, ex.Message);
         }
         finally
         {
@@ -328,4 +311,3 @@ public partial class ExpensesViewModel : ObservableObject
         FilterEnd = today;
     }
 }
-

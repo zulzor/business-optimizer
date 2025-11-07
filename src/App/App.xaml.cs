@@ -152,6 +152,23 @@ public partial class App : Application
 
         var seedResult = await InitializeDatabaseAsync(_host.Services);
 
+        _splashWindow.UpdateStatus(Strings.AppStartupStatusSync);
+        _splashWindow.UpdateProgress(85);
+
+        if (_backendStartupTask is not null)
+        {
+            try
+            {
+                await _backendStartupTask;
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogWarning(ex, "Backend startup task failed.");
+            }
+        }
+
+        await RunInitialSyncAsync(_host.Services);
+
         _splashWindow.UpdateStatus(Strings.AppStartupStatusMainWindow);
         _splashWindow.UpdateProgress(95);
 
@@ -194,6 +211,40 @@ public partial class App : Application
         }
 
         base.OnExit(e);
+    }
+
+    private async Task RunInitialSyncAsync(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var syncService = scope.ServiceProvider.GetRequiredService<ISyncService>();
+        var logger = scope.ServiceProvider.GetService<ILogger<App>>();
+
+        try
+        {
+            var productResult = await syncService.SyncProductsAsync();
+            if (productResult.Success)
+            {
+                logger?.LogInformation("Initial product sync completed: {Message}", productResult.Message);
+            }
+            else
+            {
+                logger?.LogWarning("Initial product sync issue: {Message}", productResult.Message);
+            }
+
+            var expenseResult = await syncService.SyncExpensesAsync();
+            if (expenseResult.Success)
+            {
+                logger?.LogInformation("Initial expense sync completed: {Message}", expenseResult.Message);
+            }
+            else
+            {
+                logger?.LogWarning("Initial expense sync issue: {Message}", expenseResult.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "Initial synchronization failed.");
+        }
     }
 
     private static IHost CreateHostBuilder()

@@ -41,7 +41,7 @@
                             Grid.Column="0"
                             VerticalAlignment="Center"
                             Margin="0,0,0,12">
-                    <TextBlock Text="🧾"
+                    <TextBlock Text="{x:Static res:Strings.ExpensesHeadingIcon}"
                                FontSize="24"
                                Margin="0,0,12,0" />
                     <StackPanel>
@@ -207,10 +207,10 @@
 
                     <StackPanel Grid.Column="2"
                                 Orientation="Horizontal">
-                        <Button Content="CSV"
+                        <Button Content="{x:Static res:Strings.ExpensesExportCsvButton}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{Binding ExportCsvCommand}" />
-                        <Button Content="Excel"
+                        <Button Content="{x:Static res:Strings.ExpensesExportExcelButton}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Margin="12,0,0,0"
                                 Command="{Binding ExportXlsxCommand}" />

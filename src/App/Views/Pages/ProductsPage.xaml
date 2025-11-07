@@ -75,7 +75,7 @@
                 </Style>
             </Border.Style>
             <StackPanel HorizontalAlignment="Center">
-                <TextBlock Text="📦"
+                <TextBlock Text="{x:Static res:Strings.ProductsEmptyIcon}"
                            FontSize="40"
                            HorizontalAlignment="Center" />
                 <TextBlock Text="{x:Static res:Strings.ProductsEmptyTitle}"

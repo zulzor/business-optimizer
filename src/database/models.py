@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    Boolean,
 )
 from sqlalchemy.orm import relationship
 
@@ -166,6 +167,9 @@ class DesktopProduct(Base):
     base_price = Column(Numeric(18, 2), nullable=False, default=0)
     supplier = Column(String(256), nullable=True)
     note = Column(Text, nullable=True)
+    is_deleted = Column(Boolean, nullable=False, default=False)
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+    remote_id = Column(Integer, index=True, nullable=True)
     updated_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -212,6 +216,9 @@ class DesktopExpense(Base):
         onupdate=func.now(),
         nullable=False,
     )
+    is_deleted = Column(Boolean, nullable=False, default=False)
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+    remote_id = Column(Integer, index=True, nullable=True)
 
     owner = relationship("User", back_populates="desktop_expenses")
     product = relationship("DesktopProduct", back_populates="expenses")

@@ -12,11 +12,17 @@ public class Product
 
     public decimal BasePrice { get; set; }
 
+    public int? RemoteId { get; set; }
+
     public string? Supplier { get; set; }
 
     public string? Note { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
 
     public ICollection<Expense> Expenses { get; set; } = new List<Expense>();
 

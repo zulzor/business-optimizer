@@ -18,6 +18,9 @@
   <data name="NavExpensesSubtitle" xml:space="preserve">
     <value>Быстрый ввод трат</value>
   </data>
+  <data name="ExpensesHeadingIcon" xml:space="preserve">
+    <value>₽</value>
+  </data>
   <data name="NavProductsTitle" xml:space="preserve">
     <value>Каталог продуктов</value>
   </data>
@@ -196,7 +199,7 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
     <value>Сумма</value>
   </data>
   <data name="ExpensesColumnSource" xml:space="preserve">
-    <value>Источник</value>
+    <value>сточник</value>
   </data>
   <data name="ExpensesTotalsLabel" xml:space="preserve">
     <value>Сумма: </value>
@@ -224,6 +227,9 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
   </data>
   <data name="ProductsEmptyTitle" xml:space="preserve">
     <value>Каталог пуст</value>
+  </data>
+  <data name="ProductsEmptyIcon" xml:space="preserve">
+    <value>📦</value>
   </data>
   <data name="ProductsEmptyDescription" xml:space="preserve">
     <value>Нажмите «Добавить», чтобы создать первую позицию.</value>
@@ -262,34 +268,34 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
     <value>Перетащите разделитель, чтобы изменить ширину меню.</value>
   </data>
   <data name="PriceHistoryHeadingTitle" xml:space="preserve">
-    <value>История изменения цен</value>
+    <value>История цен</value>
   </data>
   <data name="PriceHistoryHeadingSubtitle" xml:space="preserve">
-    <value>Сравнивайте прошлые цены и обновляйте текущие значения за пару кликов.</value>
+    <value>Следите за изменениями стоимости и обновляйте позиции напрямую.</value>
   </data>
   <data name="PriceHistoryEmptyTitle" xml:space="preserve">
     <value>История пуста</value>
   </data>
   <data name="PriceHistoryEmptyDescription" xml:space="preserve">
-    <value>Измените цену в каталоге или журнале расходов, чтобы увидеть запись.</value>
+    <value>Выберите продукт, чтобы посмотреть изменения, или обновите цены вручную.</value>
   </data>
   <data name="PriceHistoryGroupEmptyTitle" xml:space="preserve">
-    <value>История пока пуста</value>
+    <value>Нет данных об изменениях</value>
   </data>
   <data name="PriceHistoryGroupEmptyDescription" xml:space="preserve">
-    <value>Как только цена изменится повторно, здесь появятся предыдущие значения.</value>
+    <value>После сохранения новых цен прежние значения появятся в этом списке.</value>
   </data>
   <data name="PriceHistoryCurrentPriceLabel" xml:space="preserve">
-    <value>Текущая цена: </value>
+    <value>Текущая цена:</value>
   </data>
   <data name="PriceHistoryColumnDate" xml:space="preserve">
     <value>Дата</value>
   </data>
   <data name="PriceHistoryColumnOldPrice" xml:space="preserve">
-    <value>Старая</value>
+    <value>Старая цена</value>
   </data>
   <data name="PriceHistoryColumnNewPrice" xml:space="preserve">
-    <value>Новая</value>
+    <value>Новая цена</value>
   </data>
   <data name="PriceHistoryColumnSource" xml:space="preserve">
     <value>Источник</value>
@@ -328,7 +334,7 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
     <value>Система управления бизнесом</value>
   </data>
   <data name="SplashLoadingDefaultText" xml:space="preserve">
-    <value>Инициализация приложения...</value>
+    <value>нициализация приложения...</value>
   </data>
   <data name="SplashTimerLabel" xml:space="preserve">
     <value>⌛ Время загрузки: </value>
@@ -383,6 +389,9 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
   <data name="AppStartupBackendStarting" xml:space="preserve">
     <value>Backend запускается...</value>
   </data>
+  <data name="AppStartupStatusSync" xml:space="preserve">
+    <value>Синхронизируем данные...</value>
+  </data>
   <data name="AppStartupStatusSeed" xml:space="preserve">
     <value>Подготавливаем справочники и seed-данные...</value>
   </data>
@@ -400,7 +409,7 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
 {0}</value>
   </data>
   <data name="AppSeedDialogTitle" xml:space="preserve">
-    <value>Импорт основных данных</value>
+    <value>мпорт основных данных</value>
   </data>
   <data name="AppDatabaseUrlMissing" xml:space="preserve">
     <value>DATABASE_URL не задан. Укажите корректную строку подключения MySQL в файле .env.</value>
@@ -525,6 +534,12 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
   <data name="ExpensesExportTitle" xml:space="preserve">
     <value>Экспорт расходов</value>
   </data>
+  <data name="ExpensesExportCsvButton" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="ExpensesExportExcelButton" xml:space="preserve">
+    <value>Excel</value>
+  </data>
   <data name="ExpensesExportNoData" xml:space="preserve">
     <value>Нет данных для экспорта.</value>
   </data>
@@ -546,10 +561,28 @@ uvicorn src.main:app --host 127.0.0.1 --port 8000</value>
   <data name="ExpensesJournalErrorTitle" xml:space="preserve">
     <value>Журнал расходов</value>
   </data>
+  <data name="SyncBackendUnavailableMessage" xml:space="preserve">
+    <value>Backend API недоступен. Проверьте, что сервис запущен.</value>
+  </data>
+  <data name="SyncAuthFailedMessage" xml:space="preserve">
+    <value>Не удалось выполнить вход в Backend API. Проверьте учётные данные.</value>
+  </data>
+  <data name="SyncSummaryFormat" xml:space="preserve">
+    <value>Синхронизация выполнена. Получено: {0}, добавлено локально: {1}, обновлено локально: {2}, обновлено или создано на сервере: {3}, создано на сервере: {4}, обновлено на сервере: {5}.</value>
+  </data>
+  <data name="SyncExpensesSummaryFormat" xml:space="preserve">
+    <value>Расходы — получено: {0}, добавлено локально: {1}, обновлено локально: {2}, отправлено: {3}, создано на сервере: {4}, обновлено на сервере: {5}.</value>
+  </data>
+  <data name="SyncUnexpectedErrorFormat" xml:space="preserve">
+    <value>Ошибка синхронизации: {0}</value>
+  </data>
   <data name="AnalyticsUnknownProduct" xml:space="preserve">
     <value>Без названия</value>
   </data>
   <data name="StatusSourceAnalytics" xml:space="preserve">
-    <value>Аналитика расходов</value>
+    <value>Аналитика</value>
+  </data>
+  <data name="PriceHistoryHeadingIcon" xml:space="preserve">
+    <value>📈</value>
   </data>
 </root>

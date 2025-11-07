@@ -1,6 +1,7 @@
-﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using BizOptimizer.App.Configuration;
+using BizOptimizer.App.Resources;
 using BizOptimizer.Domain.Models;
 using BizOptimizer.Infra;
 using BizOptimizer.Interop;
@@ -22,6 +23,7 @@ public sealed record SyncSummary(
 public interface ISyncService
 {
     Task<SyncSummary> SyncProductsAsync(CancellationToken cancellationToken = default);
+    Task<SyncSummary> SyncExpensesAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class SyncService : ISyncService
@@ -47,28 +49,21 @@ public sealed class SyncService : ISyncService
     {
         try
         {
-            if (!await _backendClient.PingAsync(cancellationToken))
+            var backendError = await EnsureBackendAsync(cancellationToken);
+            if (backendError is not null)
             {
-                return new SyncSummary(false, "Backend API Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљРЎС“Р С—Р ВµР Р…. Р СџРЎР‚Р С•Р Р†Р ВµРЎР‚РЎРЉРЎвЂљР Вµ, РЎвЂЎРЎвЂљР С• РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚ Р В·Р В°Р С—РЎС“РЎвЂ°Р ВµР Р….", 0, 0, 0, 0, 0, 0);
-            }
-
-            if (!await _backendClient.EnsureAuthenticatedAsync(
-                    _config.BackendUserEmail,
-                    _config.BackendUserPassword,
-                    cancellationToken))
-            {
-                return new SyncSummary(false, "Р СњР Вµ РЎС“Р Т‘Р В°Р В»Р С•РЎРѓРЎРЉ Р С—РЎР‚Р С•Р в„–РЎвЂљР С‘ Р В°Р Р†РЎвЂљР С•РЎР‚Р С‘Р В·Р В°РЎвЂ Р С‘РЎР‹ Р Р…Р В° Backend API. Р СџРЎР‚Р С•Р Р†Р ВµРЎР‚РЎРЉРЎвЂљР Вµ Р В»Р С•Р С–Р С‘Р Р… Р С‘ Р С—Р В°РЎР‚Р С•Р В»РЎРЉ.", 0, 0, 0, 0, 0, 0);
+                return new SyncSummary(false, backendError, 0, 0, 0, 0, 0, 0);
             }
 
             var remoteProducts = await _backendClient.GetProductsAsync(cancellationToken);
-            var remoteByName = remoteProducts.ToDictionary(
-                p => p.Name.Trim(),
-                StringComparer.OrdinalIgnoreCase);
+            var remoteById = remoteProducts.ToDictionary(p => p.Id);
+            var remoteByName = remoteProducts.ToDictionary(p => p.Name.Trim(), StringComparer.OrdinalIgnoreCase);
 
             var localProducts = await _context.Products.ToListAsync(cancellationToken);
-            var localByName = localProducts.ToDictionary(
-                p => p.Name.Trim(),
-                StringComparer.OrdinalIgnoreCase);
+            var localByRemoteId = localProducts
+                .Where(p => p.RemoteId.HasValue)
+                .ToDictionary(p => p.RemoteId!.Value);
+            var localByName = localProducts.ToDictionary(p => p.Name.Trim(), StringComparer.OrdinalIgnoreCase);
 
             var pulled = remoteProducts.Count;
             var createdLocal = 0;
@@ -76,21 +71,31 @@ public sealed class SyncService : ISyncService
 
             foreach (var remote in remoteProducts)
             {
-                var name = remote.Name.Trim();
-                if (localByName.TryGetValue(name, out var local))
+                Product? local = null;
+                if (localByRemoteId.TryGetValue(remote.Id, out var byId))
                 {
-                    var remoteUpdated = ToUtc(remote.UpdatedAt);
-                    var localUpdated = ToUtc(local.UpdatedAt);
-                    if (remoteUpdated > localUpdated)
+                    local = byId;
+                }
+                else if (localByName.TryGetValue(remote.Name.Trim(), out var byName))
+                {
+                    local = byName;
+                }
+
+                if (local is not null)
+                {
+                    if (ToUtc(remote.UpdatedAt) > ToUtc(local.UpdatedAt))
                     {
                         local.Unit = remote.Unit;
                         local.Coef = remote.Coef;
                         local.BasePrice = remote.BasePrice;
                         local.Supplier = remote.Supplier;
                         local.Note = remote.Note;
-                        local.UpdatedAt = remoteUpdated;
+                        local.UpdatedAt = ToUtc(remote.UpdatedAt);
                         updatedLocal++;
                     }
+
+                    local.RemoteId = remote.Id;
+                    localByRemoteId[remote.Id] = local;
                 }
                 else
                 {
@@ -102,10 +107,12 @@ public sealed class SyncService : ISyncService
                         BasePrice = remote.BasePrice,
                         Supplier = remote.Supplier,
                         Note = remote.Note,
-                        UpdatedAt = ToUtc(remote.UpdatedAt),
+                        RemoteId = remote.Id,
+                        UpdatedAt = ToUtc(remote.UpdatedAt)
                     };
                     await _context.Products.AddAsync(product, cancellationToken);
-                    localByName[name] = product;
+                    localByRemoteId[remote.Id] = product;
+                    localByName[remote.Name.Trim()] = product;
                     createdLocal++;
                 }
             }
@@ -121,73 +128,275 @@ public sealed class SyncService : ISyncService
 
             foreach (var local in localByName.Values)
             {
-                var name = local.Name.Trim();
-                var localUpdated = ToUtc(local.UpdatedAt);
-
-                if (!remoteByName.TryGetValue(name, out var remote))
+                if (local.RemoteId.HasValue && remoteById.TryGetValue(local.RemoteId.Value, out var remote))
                 {
-                    var payload = new DesktopProductCreate
+                    if (ToUtc(local.UpdatedAt) > ToUtc(remote.UpdatedAt))
                     {
-                        Name = local.Name,
-                        Unit = local.Unit,
-                        Coef = local.Coef,
-                        BasePrice = local.BasePrice,
-                        Supplier = local.Supplier,
-                        Note = local.Note,
-                    };
-
-                    var created = await _backendClient.CreateProductAsync(payload, cancellationToken);
-                    if (created is not null)
-                    {
-                        createdRemote++;
-                        remoteByName[name] = created;
+                        var payload = BuildProductPayload(local);
+                        var updated = await _backendClient.UpdateProductAsync(remote.Id, payload, cancellationToken);
+                        if (updated is not null)
+                        {
+                            local.RemoteId = updated.Id;
+                            local.UpdatedAt = ToUtc(updated.UpdatedAt);
+                            remoteById[updated.Id] = updated;
+                            updatedRemote++;
+                        }
+                        pushed++;
                     }
-                    pushed++;
                     continue;
                 }
 
-                var remoteUpdated = ToUtc(remote.UpdatedAt);
-                if (localUpdated > remoteUpdated)
+                var newPayload = BuildProductPayload(local);
+                var created = await _backendClient.CreateProductAsync(newPayload, cancellationToken);
+                if (created is not null)
                 {
-                    var payload = new DesktopProductCreate
-                    {
-                        Name = local.Name,
-                        Unit = local.Unit,
-                        Coef = local.Coef,
-                        BasePrice = local.BasePrice,
-                        Supplier = local.Supplier,
-                        Note = local.Note,
-                    };
-
-                    var updated = await _backendClient.UpdateProductAsync(remote.Id, payload, cancellationToken);
-                    if (updated is not null)
-                    {
-                        updatedRemote++;
-                        remoteByName[name] = updated;
-                    }
-                    pushed++;
+                    local.RemoteId = created.Id;
+                    local.UpdatedAt = ToUtc(created.UpdatedAt);
+                    createdRemote++;
                 }
+                pushed++;
             }
 
-            var message = $"Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘РЎРЏ Р В·Р В°Р Р†Р ВµРЎР‚РЎв‚¬Р ВµР Р…Р В°. Р СџР С•Р В»РЎС“РЎвЂЎР ВµР Р…Р С•: {pulled}, Р Т‘Р С•Р В±Р В°Р Р†Р В»Р ВµР Р…Р С• Р В»Р С•Р С”Р В°Р В»РЎРЉР Р…Р С•: {createdLocal}, Р С•Р В±Р Р…Р С•Р Р†Р В»Р ВµР Р…Р С• Р В»Р С•Р С”Р В°Р В»РЎРЉР Р…Р С•: {updatedLocal}, " +
-                          $"Р С•РЎвЂљР С—РЎР‚Р В°Р Р†Р В»Р ВµР Р…Р С•: {pushed}, РЎРѓР С•Р В·Р Т‘Р В°Р Р…Р С• Р Р…Р В° РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚Р Вµ: {createdRemote}, Р С•Р В±Р Р…Р С•Р Р†Р В»Р ВµР Р…Р С• Р Р…Р В° РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚Р Вµ: {updatedRemote}.";
+            if (pushed > 0)
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+
+            var message = string.Format(
+                Strings.SyncSummaryFormat,
+                pulled,
+                createdLocal,
+                updatedLocal,
+                pushed,
+                createdRemote,
+                updatedRemote);
+
             return new SyncSummary(true, message, pulled, createdLocal, updatedLocal, pushed, createdRemote, updatedRemote);
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Р СњР Вµ РЎС“Р Т‘Р В°Р В»Р С•РЎРѓРЎРЉ Р Р†РЎвЂ№Р С—Р С•Р В»Р Р…Р С‘РЎвЂљРЎРЉ РЎРѓР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘РЎР‹ РЎвЂљР С•Р Р†Р В°РЎР‚Р С•Р Р†");
-            return new SyncSummary(false, $"Р С›РЎв‚¬Р С‘Р В±Р С”Р В° РЎРѓР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘Р С‘: {ex.Message}", 0, 0, 0, 0, 0, 0);
+            _logger?.LogError(ex, "Unexpected error while synchronizing products.");
+            return new SyncSummary(false, string.Format(Strings.SyncUnexpectedErrorFormat, ex.Message), 0, 0, 0, 0, 0, 0);
         }
     }
 
-    private static DateTime ToUtc(DateTime value)
+    public async Task<SyncSummary> SyncExpensesAsync(CancellationToken cancellationToken = default)
     {
-        return value.Kind switch
+        try
+        {
+            var backendError = await EnsureBackendAsync(cancellationToken);
+            if (backendError is not null)
+            {
+                return new SyncSummary(false, backendError, 0, 0, 0, 0, 0, 0);
+            }
+
+            var remoteExpenses = await _backendClient.GetExpensesAsync(includeDeleted: true, cancellationToken: cancellationToken);
+            var remoteById = remoteExpenses.ToDictionary(e => e.Id);
+
+            var localProducts = await _context.Products.ToListAsync(cancellationToken);
+            var productsById = localProducts.ToDictionary(p => p.Id);
+            var productsByRemoteId = localProducts.Where(p => p.RemoteId.HasValue).ToDictionary(p => p.RemoteId!.Value);
+
+            var localExpenses = await _context.Expenses.ToListAsync(cancellationToken);
+            var localByRemoteId = localExpenses.Where(e => e.RemoteId.HasValue).ToDictionary(e => e.RemoteId!.Value);
+
+            var pulled = remoteExpenses.Count;
+            var createdLocal = 0;
+            var updatedLocal = 0;
+
+            foreach (var remote in remoteExpenses)
+            {
+                if (!productsByRemoteId.TryGetValue(remote.ProductId, out var localProduct))
+                {
+                    continue;
+                }
+
+                if (localByRemoteId.TryGetValue(remote.Id, out var localExpense))
+                {
+                    if (ToUtc(remote.UpdatedAt) > ToUtc(localExpense.UpdatedAt))
+                    {
+                        ApplyRemoteExpense(localExpense, localProduct, remote);
+                        updatedLocal++;
+                    }
+                }
+                else
+                {
+                    var expense = new Expense
+                    {
+                        ProductId = localProduct.Id,
+                        Ts = ToUtc(remote.Ts),
+                        Qty = remote.Qty,
+                        Unit = remote.Unit,
+                        UnitPrice = remote.UnitPrice,
+                        Coef = remote.Coef,
+                        Total = remote.Total,
+                        Source = remote.Source,
+                        RemoteId = remote.Id,
+                        UpdatedAt = ToUtc(remote.UpdatedAt),
+                    };
+                    await _context.Expenses.AddAsync(expense, cancellationToken);
+                    localByRemoteId[remote.Id] = expense;
+                    createdLocal++;
+                }
+            }
+
+            if (createdLocal > 0 || updatedLocal > 0)
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+
+            var pushed = 0;
+            var createdRemote = 0;
+            var updatedRemote = 0;
+
+        foreach (var local in localExpenses)
+        {
+            if (!productsById.TryGetValue(local.ProductId, out var localProduct) || !localProduct.RemoteId.HasValue)
+            {
+                continue;
+            }
+
+            if (local.RemoteId.HasValue && remoteById.TryGetValue(local.RemoteId.Value, out var remote))
+            {
+                if (local.IsDeleted)
+                {
+                    if (!remote.IsDeleted)
+                    {
+                        if (await _backendClient.DeleteExpenseAsync(remote.Id, cancellationToken))
+                        {
+                            updatedRemote++;
+                        }
+                        pushed++;
+                    }
+                    continue;
+                }
+
+                if (remote.IsDeleted && !local.IsDeleted)
+                {
+                    var restored = await _backendClient.RestoreExpenseAsync(remote.Id, cancellationToken);
+                    if (restored is not null)
+                    {
+                        remote = restored;
+                        remoteById[restored.Id] = restored;
+                    }
+                }
+
+                if (ToUtc(local.UpdatedAt) > ToUtc(remote.UpdatedAt))
+                {
+                    var payload = BuildExpensePayload(local, localProduct.RemoteId.Value);
+                    var updated = await _backendClient.UpdateExpenseAsync(remote.Id, payload, cancellationToken);
+                    if (updated is not null)
+                        {
+                            local.RemoteId = updated.Id;
+                            local.UpdatedAt = ToUtc(updated.UpdatedAt);
+                            updatedRemote++;
+                    }
+                    pushed++;
+                }
+                continue;
+            }
+
+            if (local.IsDeleted)
+            {
+                continue;
+            }
+
+            var createPayload = BuildExpensePayload(local, localProduct.RemoteId.Value);
+            var created = await _backendClient.CreateExpenseAsync(createPayload, cancellationToken);
+            if (created is not null)
+            {
+                local.RemoteId = created.Id;
+                local.UpdatedAt = ToUtc(created.UpdatedAt);
+                createdRemote++;
+            }
+            pushed++;
+        }
+
+            if (pushed > 0)
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+
+            var message = string.Format(
+                Strings.SyncExpensesSummaryFormat,
+                pulled,
+                createdLocal,
+                updatedLocal,
+                pushed,
+                createdRemote,
+                updatedRemote);
+
+            return new SyncSummary(true, message, pulled, createdLocal, updatedLocal, pushed, createdRemote, updatedRemote);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Unexpected error while synchronizing expenses.");
+            return new SyncSummary(false, string.Format(Strings.SyncUnexpectedErrorFormat, ex.Message), 0, 0, 0, 0, 0, 0);
+        }
+    }
+
+    private async Task<string?> EnsureBackendAsync(CancellationToken cancellationToken)
+    {
+        if (!await _backendClient.PingAsync(cancellationToken))
+        {
+            return Strings.SyncBackendUnavailableMessage;
+        }
+
+        var authenticated = await _backendClient.EnsureAuthenticatedAsync(
+            _config.BackendUserEmail,
+            _config.BackendUserPassword,
+            cancellationToken);
+
+        if (!authenticated)
+        {
+            return Strings.SyncAuthFailedMessage;
+        }
+
+        return null;
+    }
+
+    private static DesktopProductCreate BuildProductPayload(Product local) => new()
+    {
+        Name = local.Name,
+        Unit = local.Unit,
+        Coef = local.Coef,
+        BasePrice = local.BasePrice,
+        Supplier = local.Supplier,
+        Note = local.Note
+    };
+
+    private static DesktopExpenseCreate BuildExpensePayload(Expense local, int remoteProductId) => new()
+    {
+        ProductId = remoteProductId,
+        Ts = ToUtc(local.Ts),
+        Qty = local.Qty,
+        Unit = local.Unit,
+        UnitPrice = local.UnitPrice,
+        Coef = local.Coef,
+        Source = local.Source
+    };
+
+    private static void ApplyRemoteExpense(Expense target, Product product, DesktopExpense remote)
+    {
+        target.ProductId = product.Id;
+        target.Ts = ToUtc(remote.Ts);
+        target.Qty = remote.Qty;
+        target.Unit = remote.Unit;
+        target.UnitPrice = remote.UnitPrice;
+        target.Coef = remote.Coef;
+        target.Total = remote.Total;
+        target.Source = remote.Source;
+        target.RemoteId = remote.Id;
+        target.UpdatedAt = ToUtc(remote.UpdatedAt);
+        target.IsDeleted = remote.IsDeleted;
+        target.DeletedAt = remote.DeletedAt.HasValue ? ToUtc(remote.DeletedAt.Value) : null;
+    }
+
+    private static DateTime ToUtc(DateTime value) =>
+        value.Kind switch
         {
             DateTimeKind.Utc => value,
             DateTimeKind.Local => value.ToUniversalTime(),
-            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
         };
-    }
 }
-

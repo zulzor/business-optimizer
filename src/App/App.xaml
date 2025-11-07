@@ -832,20 +832,21 @@
                                 
                                 <Border x:Name="CheckBorder"
                                         Grid.Column="0"
-                                        Width="20" Height="20"
+                                        Width="20"
+                                        Height="20"
                                         Background="{StaticResource CardBrush}"
                                         BorderBrush="{StaticResource BorderMediumBrush}"
                                         BorderThickness="2"
                                         CornerRadius="4"
                                         Margin="0,0,8,0">
                                     <TextBlock x:Name="CheckMark"
-                                             Text="Р Р†РЎС™РІР‚Сљ"
-                                             FontSize="12"
-                                             FontWeight="Bold"
-                                             Foreground="{StaticResource TextOnPrimaryBrush}"
-                                             HorizontalAlignment="Center"
-                                             VerticalAlignment="Center"
-                                             Visibility="Collapsed" />
+                                               Text="✔"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextOnPrimaryBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="Collapsed" />
                                 </Border>
                                 
                                 <ContentPresenter Grid.Column="1"
@@ -1111,5 +1112,6 @@
         </ResourceDictionary>
     </Application.Resources>
 </Application>
+
 
 

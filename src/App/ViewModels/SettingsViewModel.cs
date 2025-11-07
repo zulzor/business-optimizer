@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ using BizOptimizer.Infra.Services;
 using BizOptimizer.Interop;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Linq;
 
 namespace BizOptimizer.App.ViewModels;
 
@@ -155,14 +157,18 @@ public partial class SettingsViewModel : ObservableObject
         try
         {
             IsBusy = true;
-            var result = await _syncService.SyncProductsAsync();
-            if (result.Success)
+            var summaries = new List<SyncSummary>();
+            summaries.Add(await _syncService.SyncProductsAsync());
+            summaries.Add(await _syncService.SyncExpensesAsync());
+
+            var combinedMessage = string.Join(Environment.NewLine, summaries.Select(s => s.Message));
+            if (summaries.All(s => s.Success))
             {
-                await _dialogService.ShowInfoAsync(Strings.SettingsSyncTitle, result.Message);
+                await _dialogService.ShowInfoAsync(Strings.SettingsSyncTitle, combinedMessage);
             }
             else
             {
-                await _dialogService.ShowWarningAsync(Strings.SettingsSyncTitle, result.Message);
+                await _dialogService.ShowWarningAsync(Strings.SettingsSyncTitle, combinedMessage);
             }
         }
         catch (Exception ex)

@@ -1,3 +1,4 @@
+using System;
 using BizOptimizer.Domain.Constants;
 using BizOptimizer.Domain.Models;
 using BizOptimizer.Domain.Services;
@@ -45,7 +46,7 @@ public sealed class ExpenseService
             query = query.Where(e => e.ProductId == productId.Value);
         }
 
-        return await query.ToListAsync(cancellationToken);
+        return await query.Where(e => !e.IsDeleted).ToListAsync(cancellationToken);
     }
 
     public async Task<Expense?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -81,6 +82,11 @@ public sealed class ExpenseService
         if (input.Id.HasValue)
         {
             entity = await _dbContext.Expenses.FirstAsync(e => e.Id == input.Id.Value, cancellationToken);
+            if (entity.IsDeleted)
+            {
+                entity.IsDeleted = false;
+                entity.DeletedAt = null;
+            }
             entity.Ts = input.Ts;
             entity.ProductId = product.Id;
             entity.Qty = qty;
@@ -134,7 +140,9 @@ public sealed class ExpenseService
             return;
         }
 
-        _dbContext.Expenses.Remove(entity);
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+        entity.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

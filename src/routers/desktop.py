@@ -79,6 +79,8 @@ class DesktopExpense(BaseModel):
     total: float
     source: str
     updated_at: datetime
+    is_deleted: bool
+    deleted_at: Optional[datetime] = None
 
 
 class DesktopExpenseCreate(BaseModel):
@@ -266,16 +268,22 @@ def delete_product(
 
 @router.get("/expenses", response_model=list[DesktopExpense])
 def get_expenses(
+    include_deleted: bool = False,
+    updated_after: Optional[datetime] = None,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
     """Возвращает список расходов пользователя."""
-    return (
+    query = (
         db.query(models.DesktopExpense)
         .filter(models.DesktopExpense.owner_id == current_user.id)
         .order_by(models.DesktopExpense.ts.desc(), models.DesktopExpense.id.desc())
-        .all()
     )
+    if not include_deleted:
+        query = query.filter(models.DesktopExpense.is_deleted.is_(False))
+    if updated_after:
+        query = query.filter(models.DesktopExpense.updated_at >= updated_after)
+    return query.all()
 
 
 @router.post("/expenses", response_model=DesktopExpense, status_code=status.HTTP_201_CREATED)
@@ -317,6 +325,8 @@ def create_expense(
         total=total,
         source=source,
         updated_at=_utcnow(),
+        is_deleted=False,
+        deleted_at=None,
     )
     db.add(db_expense)
 
@@ -341,6 +351,126 @@ def create_expense(
     db.commit()
     db.refresh(db_expense)
     return db_expense
+
+
+@router.put("/expenses/{expense_id}", response_model=DesktopExpense)
+def update_expense(
+    expense_id: int,
+    expense: DesktopExpenseCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_expense = (
+        db.query(models.DesktopExpense)
+        .filter(
+            models.DesktopExpense.owner_id == current_user.id,
+            models.DesktopExpense.id == expense_id,
+        )
+        .first()
+    )
+    if db_expense is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Расход не найден")
+
+    product = _get_product_or_404(db, current_user.id, expense.product_id)
+
+    ts = expense.ts or db_expense.ts
+    qty = _as_decimal(expense.qty, QTY_QUANT, Decimal("0"))
+    if qty <= 0:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Количество должно быть больше нуля")
+
+    unit = (expense.unit or product.unit).strip() or product.unit
+    coef = _as_decimal(expense.coef if expense.coef and expense.coef > 0 else product.coef, COEF_QUANT, COEF_DEFAULT)
+    unit_price = _as_decimal(expense.unit_price if expense.unit_price and expense.unit_price > 0 else product.base_price,
+                             MONEY_QUANT,
+                             product.base_price)
+    total = (qty * unit_price * coef).quantize(MONEY_QUANT, rounding=ROUND_HALF_UP)
+    source = _normalize_source(expense.source)
+
+    db_expense.product_id = product.id
+    db_expense.ts = ts
+    db_expense.qty = qty
+    db_expense.unit = unit
+    db_expense.unit_price = unit_price
+    db_expense.coef = coef
+    db_expense.total = total
+    db_expense.source = source
+    db_expense.updated_at = _utcnow()
+
+    db.commit()
+    db.refresh(db_expense)
+    return db_expense
+
+
+@router.delete("/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_expense(
+    expense_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_expense = (
+        db.query(models.DesktopExpense)
+        .filter(
+            models.DesktopExpense.owner_id == current_user.id,
+            models.DesktopExpense.id == expense_id,
+        )
+        .first()
+    )
+    if db_expense is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Расход не найден")
+
+    db_expense.is_deleted = True
+    db_expense.deleted_at = _utcnow()
+    db_expense.updated_at = _utcnow()
+
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/expenses/{expense_id}/restore", response_model=DesktopExpense)
+def restore_expense(
+    expense_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_expense = (
+        db.query(models.DesktopExpense)
+        .filter(
+            models.DesktopExpense.owner_id == current_user.id,
+            models.DesktopExpense.id == expense_id,
+        )
+        .first()
+    )
+    if db_expense is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Расход не найден")
+
+    db_expense.is_deleted = False
+    db_expense.deleted_at = None
+    db_expense.updated_at = _utcnow()
+    db.commit()
+    db.refresh(db_expense)
+    return db_expense
+
+
+@router.delete("/expenses/{expense_id}/purge", status_code=status.HTTP_204_NO_CONTENT)
+def purge_expense(
+    expense_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    db_expense = (
+        db.query(models.DesktopExpense)
+        .filter(
+            models.DesktopExpense.owner_id == current_user.id,
+            models.DesktopExpense.id == expense_id,
+        )
+        .first()
+    )
+    if db_expense is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Расход не найден")
+
+    db.delete(db_expense)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # Price history API

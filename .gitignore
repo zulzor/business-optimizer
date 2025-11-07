@@ -7,10 +7,10 @@
 .github/instructions/nx.instructions.md
 
 # build artifacts
-/dist/
-/build/
-/bin/
-/obj/
+dist/
+build/
+bin/
+obj/
 
 # node / pnpm
 /node_modules/
@@ -20,6 +20,7 @@ pnpm-lock.yaml
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+.venv/
 
 # environment / secrets
 .env
@@ -36,3 +37,15 @@ Thumbs.db
 # temporary output
 temp*.txt
 *.log
+
+# internal notes / sensitive docs
+organizer.md
+AGENTS.md
+
+# local runtime artifacts
+logs/
+
+# raw datasets (sensitive business data)
+data/*.csv
+data/*.json
+data/_tmp*/

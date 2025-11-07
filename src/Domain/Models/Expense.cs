@@ -23,4 +23,10 @@ public class Expense
     public required string Source { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public int? RemoteId { get; set; }
+
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
 }

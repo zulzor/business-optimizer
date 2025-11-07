@@ -42,6 +42,8 @@ public class BizoptDbContext : DbContext
             entity.Property(e => e.BasePrice)
                 .HasPrecision(18, 2);
 
+            entity.Property(e => e.RemoteId);
+
             entity.Property(e => e.Supplier)
                 .HasMaxLength(256);
 
@@ -50,6 +52,15 @@ public class BizoptDbContext : DbContext
 
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+
+            entity.Property(e => e.IsDeleted)
+                .HasColumnType("bit")
+                .HasDefaultValue(false);
+
+            entity.Property(e => e.DeletedAt);
+
+            entity.HasIndex(e => e.RemoteId);
+            entity.HasIndex(e => e.IsDeleted);
         });
 
         modelBuilder.Entity<Expense>(entity =>
@@ -85,13 +96,24 @@ public class BizoptDbContext : DbContext
                 .HasDefaultValue("desktop")
                 .IsRequired();
 
+            entity.Property(e => e.RemoteId);
+
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+
+            entity.Property(e => e.IsDeleted)
+                .HasColumnType("bit")
+                .HasDefaultValue(false);
+
+            entity.Property(e => e.DeletedAt);
 
             entity.HasOne(e => e.Product)
                 .WithMany(p => p.Expenses)
                 .HasForeignKey(e => e.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => e.RemoteId);
+            entity.HasIndex(e => e.IsDeleted);
         });
 
         modelBuilder.Entity<PriceHistory>(entity =>
